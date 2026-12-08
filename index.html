@@ -171,6 +171,16 @@
       .strip-item b { display: block; font-size: .98rem; line-height: 1.35; }
       .strip-item span { font-size: .86rem; color: var(--ink-faint); line-height: 1.45; display: block; }
 
+      
+      /* ---------- order form ---------- */
+      .order-form { display: grid; gap: .7rem; margin: 1.1rem 0 .4rem; text-align: left; }
+      .order-form label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+      .order-form input, .order-form textarea {
+        font: inherit; padding: .65rem .8rem; border: 1.5px solid var(--line);
+        border-radius: .7rem; background: var(--surface); color: var(--ink); width: 100%;
+      }
+      .order-form input:focus, .order-form textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+      .grid-note { color: var(--ink-soft); }
       /* ---------- products ---------- */
       .chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
       .chip {
@@ -301,6 +311,7 @@
       @media (prefers-color-scheme: dark) { .toast { background: var(--green); color: #101a0c; } }
       .toast.show { transform: translate(-50%, 0); }
     </style>
+      <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -397,113 +408,7 @@
           </div>
 
           <div class="grid" id="productGrid">
-            <article class="card" data-cat="sweet" data-id="honey" data-name="খাঁটি ফুলের মধু" data-unit="কেজি">
-              <div class="card-img">
-                <img src="assets/honey.jpg" alt="কাঠের টেবিলে মৌচাকের পাশে এক জার সোনালি খাঁটি মধু" loading="lazy" />
-                <span class="tag">সবচেয়ে জনপ্রিয়</span>
-              </div>
-              <div class="card-body">
-                <h3>খাঁটি ফুলের মধু <span class="en">Pure Honey</span></h3>
-                <p>প্রাকৃতিক মৌচাক থেকে সংগৃহীত ঘন ও সুগন্ধি মধু। চিনি বা কোনো মিশ্রণ ছাড়াই — চায়ে, দুধে কিংবা প্রতিদিন এক চামচ করে সরাসরি খাওয়ার জন্য উপযুক্ত।</p>
-                <div class="card-meta"><span class="pill">ভেজালমুক্ত</span><span class="pill">কাঁচের জারে প্যাকেজিং</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="মধু WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="card" data-cat="sweet" data-id="dates" data-name="প্রিমিয়াম খেজুর" data-unit="কেজি">
-              <div class="card-img">
-                <img src="assets/dates.jpg" alt="সাদা বাটিতে সাজানো বড় ও রসালো প্রিমিয়াম খেজুর" loading="lazy" />
-                <span class="tag">প্রিমিয়াম</span>
-              </div>
-              <div class="card-body">
-                <h3>প্রিমিয়াম খেজুর <span class="en">Premium Dates</span></h3>
-                <p>বড় আকারের, নরম ও রসালো খেজুর — প্রাকৃতিকভাবে মিষ্টি ও পুষ্টিগুণে ভরপুর। ইফতার, অতিথি আপ্যায়ন কিংবা প্রতিদিনের স্বাস্থ্যকর নাশতার জন্য সেরা পছন্দ।</p>
-                <div class="card-meta"><span class="pill">বড় ও রসালো</span><span class="pill">শক্তিবর্ধক</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="খেজুর WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="card" data-cat="oil" data-id="oil" data-name="খাঁটি সরিষার তেল" data-unit="লিটার">
-              <div class="card-img">
-                <img class="contain" src="assets/oil.jpg" alt="বোতলে সোনালি রঙের খাঁটি সরিষার তেল" loading="lazy" />
-                <span class="tag">ঘানিতে ভাঙানো</span>
-              </div>
-              <div class="card-body">
-                <h3>খাঁটি সরিষার তেল <span class="en">Mustard Oil</span></h3>
-                <p>ঐতিহ্যবাহী ঘানিতে ভাঙানো ঝাঁঝালো সরিষার তেল। ভর্তা, ভাজি, আচার আর মাছের ঝোলে আসল স্বাদ ও ঘ্রাণ ফিরিয়ে আনবে — কোনো মিশ্র তেল বা কৃত্রিম ঘ্রাণ নয়।</p>
-                <div class="card-meta"><span class="pill">ঘানিতে ভাঙানো</span><span class="pill">তীব্র ঝাঁঝ ও ঘ্রাণ</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="সরিষার তেল WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="card" data-cat="grain" data-id="rice" data-name="অর্গানিক চাল" data-unit="কেজি">
-              <div class="card-img">
-                <img src="assets/rice.webp" alt="চটের বস্তায় ভরা অর্গানিক চাল ও কাঠের খুন্তি" loading="lazy" />
-                <span class="tag">ঢেঁকিছাঁটা</span>
-              </div>
-              <div class="card-body">
-                <h3>অর্গানিক চাল <span class="en">Organic Rice</span></h3>
-                <p>কম পলিশ করা পুষ্টিগুণসমৃদ্ধ চাল — ভাত হয় ঝরঝরে, সুগন্ধি ও সহজপাচ্য। প্রতিদিনের ভাত, পোলাও কিংবা খিচুড়ির জন্য স্বাস্থ্যকর বাছাই।</p>
-                <div class="card-meta"><span class="pill">কম পলিশ</span><span class="pill">সুগন্ধি ও ঝরঝরে</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="চাল WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="card" data-cat="grain" data-id="spices" data-name="বিশুদ্ধ মসলা" data-unit="প্যাকেট">
-              <div class="card-img">
-                <img src="assets/spices.jpg" alt="বাটিতে বাটিতে রঙিন গুঁড়ো ও আস্ত মসলার সমাহার" loading="lazy" />
-                <span class="tag">তাজা বাটা</span>
-              </div>
-              <div class="card-body">
-                <h3>বিশুদ্ধ মসলা <span class="en">Pure Spices</span></h3>
-                <p>হলুদ, মরিচ, ধনিয়া, জিরাসহ নানা রকমের আস্ত ও গুঁড়ো মসলা — রং বা ভেজাল ছাড়া তাজা বাটা। রান্নায় আসল রং, ঘ্রাণ আর ঝাঁঝ পেতে এর তুলনা নেই।</p>
-                <div class="card-meta"><span class="pill">রং ও ভেজালমুক্ত</span><span class="pill">আস্ত ও গুঁড়ো</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="মসলা WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="card" data-cat="oil" data-id="ghee" data-name="খাঁটি গাওয়া ঘি" data-unit="কেজি">
-              <div class="card-img">
-                <img src="assets/ghee.jpg" alt="কাঁচের জারে সোনালি খাঁটি গাওয়া ঘি ও চামচ" loading="lazy" />
-                <span class="tag">ঐতিহ্যবাহী</span>
-              </div>
-              <div class="card-body">
-                <h3>খাঁটি গাওয়া ঘি <span class="en">Pure Ghee</span></h3>
-                <p>ঐতিহ্যবাহী পদ্ধতিতে তৈরি দানাদার গাওয়া ঘি — পোলাও, খিচুড়ি, হালুয়া কিংবা গরম ভাতে অতুলনীয় ঘ্রাণ ও স্বাদ। ডালডা বা কৃত্রিম ঘ্রাণের কোনো মিশ্রণ নেই।</p>
-                <div class="card-meta"><span class="pill">দানাদার</span><span class="pill">ডালডামুক্ত</span></div>
-                <div class="card-actions">
-                  <button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>
-                  <button class="wa-btn" type="button" data-wa-product aria-label="ঘি WhatsApp-এ অর্ডার করুন">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
+            <p class="grid-note" id="gridNote">পণ্য লোড হচ্ছে…</p>
           </div>
         </div>
       </section>
@@ -518,6 +423,18 @@
 
             <div class="basket-empty" id="basketEmpty">আপনার তালিকা এখনো খালি। পণ্যের কার্ড থেকে “তালিকায় যোগ করুন” চাপুন।</div>
             <ul class="basket-list" id="basketList"></ul>
+
+                        <div class="order-form">
+              <label>আপনার নাম
+                <input type="text" id="custName" autocomplete="name" placeholder="নাম লিখুন" />
+              </label>
+              <label>মোবাইল নম্বর
+                <input type="tel" id="custPhone" autocomplete="tel" placeholder="01XXXXXXXXX" />
+              </label>
+              <label>ঠিকানা
+                <textarea id="custAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
+              </label>
+            </div>
 
             <div class="basket-actions">
               <button class="btn btn-wa" type="button" id="sendWaBtn">
@@ -639,13 +556,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-      // ============================================================
-      // WhatsApp নম্বর: নম্বর পেলে নিচের লাইনে শুধু নম্বরটি বসালেই
-      // সব WhatsApp বাটন সরাসরি চ্যাটে নিয়ে যাবে।
-      // ফরম্যাট: দেশের কোডসহ, '+' বা স্পেস ছাড়া — যেমন "8801XXXXXXXXX"
       var WHATSAPP_NUMBER = "";
-      // ============================================================
-
       var bnDigits = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
       function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return bnDigits[+d]; }); }
 
@@ -667,34 +578,29 @@
       }
       var waNote = document.getElementById("waNote");
       function showWaPending() {
-        waNote.innerHTML = "আমাদের WhatsApp নম্বরটি খুব শীঘ্রই এখানে যোগ করা হবে। নম্বর চালু হলেই এই বাটন সরাসরি WhatsApp চ্যাটে নিয়ে যাবে। ততক্ষণ “অর্ডারের লেখা কপি করুন” দিয়ে আপনার অর্ডারটি গুছিয়ে রাখুন।";
+        waNote.innerHTML = "আপনার অর্ডারটি ওয়েবসাইটে জমা হয়েছে। আমাদের WhatsApp নম্বরটি শীঘ্রই এখানে যোগ করা হবে — নম্বর চালু হলেই এই বাটন সরাসরি WhatsApp চ্যাটেও অর্ডার পাঠাবে।";
         waNote.classList.add("show");
         waNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
-      // ---------- filter ----------
-      var chips = document.querySelectorAll(".chip");
-      var cards = document.querySelectorAll("#productGrid .card");
-      chips.forEach(function (chip) {
-        chip.addEventListener("click", function () {
-          chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
-          chip.setAttribute("aria-pressed", "true");
-          var f = chip.getAttribute("data-filter");
-          cards.forEach(function (card) {
-            card.hidden = !(f === "all" || card.getAttribute("data-cat") === f);
-          });
-        });
-      });
+      // অর্ডার ওয়েবসাইটের অ্যাডমিনে (Netlify Forms) জমা করা
+      function recordOrder(text) {
+        var body = new URLSearchParams();
+        body.append("form-name", "orders");
+        body.append("name", document.getElementById("custName").value || "");
+        body.append("phone", document.getElementById("custPhone").value || "");
+        body.append("address", document.getElementById("custAddress").value || "");
+        body.append("order", text);
+        fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() }).catch(function () {});
+      }
 
       // ---------- basket (in-memory only) ----------
-      var basket = {}; // id -> {name, unit, qty}
+      var basket = {};
       var basketList = document.getElementById("basketList");
       var basketEmpty = document.getElementById("basketEmpty");
       var basketCount = document.getElementById("basketCount");
 
-      function basketTotalQty() {
-        var t = 0; for (var k in basket) t += basket[k].qty; return t;
-      }
+      function basketTotalQty() { var t = 0; for (var k in basket) t += basket[k].qty; return t; }
       function orderText() {
         var lines = ["আসসালামু আলাইকুম! Nuim Shop থেকে অর্ডার করতে চাই:", ""];
         var i = 1;
@@ -703,7 +609,10 @@
           lines.push(bn(i) + ". " + it.name + " — " + bn(it.qty) + " " + it.unit);
           i++;
         }
-        lines.push("", "নাম: ", "ঠিকানা: ", "মোবাইল: ");
+        lines.push("",
+          "নাম: " + (document.getElementById("custName").value || ""),
+          "মোবাইল: " + (document.getElementById("custPhone").value || ""),
+          "ঠিকানা: " + (document.getElementById("custAddress").value || ""));
         return lines.join("\n");
       }
       function renderBasket() {
@@ -746,37 +655,81 @@
           btn.textContent = inList ? "তালিকায় যোগ হয়েছে ✓" : "তালিকায় যোগ করুন";
         });
       }
-      document.querySelectorAll("[data-add]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var card = btn.closest(".card");
-          var id = card.getAttribute("data-id");
-          if (basket[id]) {
-            delete basket[id];
-            toast("তালিকা থেকে সরানো হয়েছে");
-          } else {
-            basket[id] = { name: card.getAttribute("data-name"), unit: card.getAttribute("data-unit"), qty: 1 };
-            toast(card.getAttribute("data-name") + " তালিকায় যোগ হয়েছে");
-          }
-          renderBasket(); syncAddButtons();
-        });
-      });
-      document.getElementById("basketBtn").addEventListener("click", function () {
-        document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
-      });
 
-      // ---------- WhatsApp actions ----------
-      document.querySelectorAll("[data-wa-product]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var card = btn.closest(".card");
-          var name = card.getAttribute("data-name");
-          var unit = card.getAttribute("data-unit");
-          var text = "আসসালামু আলাইকুম! Nuim Shop থেকে অর্ডার করতে চাই:\n\n১. " + name + " — ১ " + unit + "\n\nনাম: \nঠিকানা: \nমোবাইল: ";
-          if (!openWhatsApp(text)) {
-            document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
-            showWaPending();
-          }
+      // ---------- products (অ্যাডমিন প্যানেল থেকে আসে) ----------
+      var WA_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>';
+      function renderProducts(products) {
+        var grid = document.getElementById("productGrid");
+        grid.innerHTML = "";
+        products.forEach(function (p) {
+          if (p.available === false) return;
+          var card = document.createElement("article");
+          card.className = "card";
+          card.setAttribute("data-cat", p.category || "sweet");
+          card.setAttribute("data-id", p.id);
+          card.setAttribute("data-name", p.name_bn);
+          card.setAttribute("data-unit", p.unit || "");
+          var pills = (p.pills || []).map(function (t) { return '<span class="pill"></span>'; }).join("");
+          card.innerHTML =
+            '<div class="card-img"><img alt="" loading="lazy" /><span class="tag"></span></div>' +
+            '<div class="card-body"><h3></h3><p></p>' +
+            '<div class="card-meta">' + pills + '</div>' +
+            '<div class="card-actions">' +
+            '<button class="add-btn" type="button" data-add>তালিকায় যোগ করুন</button>' +
+            '<button class="wa-btn" type="button" data-wa-product aria-label="WhatsApp-এ অর্ডার করুন">' + WA_SVG + '</button>' +
+            '</div></div>';
+          var img = card.querySelector("img");
+          img.src = p.image; img.alt = p.alt || p.name_bn;
+          if (p.contain) img.className = "contain";
+          card.querySelector(".tag").textContent = p.tag || "";
+          var h3 = card.querySelector("h3");
+          h3.textContent = p.name_bn + " ";
+          var en = document.createElement("span");
+          en.className = "en"; en.textContent = p.name_en || "";
+          h3.appendChild(en);
+          card.querySelector(".card-body p").textContent = p.description || "";
+          var pillEls = card.querySelectorAll(".pill");
+          (p.pills || []).forEach(function (t, i) { if (pillEls[i]) pillEls[i].textContent = t; });
+          grid.appendChild(card);
         });
-      });
+        initProductBindings();
+      }
+      function initProductBindings() {
+        var cards = document.querySelectorAll("#productGrid .card");
+        document.querySelectorAll(".chip").forEach(function (chip) {
+          chip.onclick = function () {
+            document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+            chip.setAttribute("aria-pressed", "true");
+            var f = chip.getAttribute("data-filter");
+            cards.forEach(function (card) { card.hidden = !(f === "all" || card.getAttribute("data-cat") === f); });
+          };
+        });
+        document.querySelectorAll("[data-add]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var card = btn.closest(".card");
+            var id = card.getAttribute("data-id");
+            if (basket[id]) { delete basket[id]; toast("তালিকা থেকে সরানো হয়েছে"); }
+            else {
+              basket[id] = { name: card.getAttribute("data-name"), unit: card.getAttribute("data-unit"), qty: 1 };
+              toast(card.getAttribute("data-name") + " তালিকায় যোগ হয়েছে");
+            }
+            renderBasket(); syncAddButtons();
+          });
+        });
+        document.querySelectorAll("[data-wa-product]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var card = btn.closest(".card");
+            var text = "আসসালামু আলাইকুম! Nuim Shop থেকে অর্ডার করতে চাই:\n\n১. " + card.getAttribute("data-name") + " — ১ " + card.getAttribute("data-unit") + "\n\nনাম: " + (document.getElementById("custName").value || "") + "\nমোবাইল: " + (document.getElementById("custPhone").value || "") + "\nঠিকানা: " + (document.getElementById("custAddress").value || "");
+            recordOrder(text);
+            if (!openWhatsApp(text)) {
+              document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
+              showWaPending();
+            } else { toast("অর্ডারটি ওয়েবসাইটে জমা হয়েছে"); }
+          });
+        });
+        syncAddButtons();
+      }
+
       document.querySelectorAll("[data-wa-general]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var text = "আসসালামু আলাইকুম! Nuim Shop থেকে অর্ডার করতে চাই।";
@@ -786,9 +739,15 @@
           }
         });
       });
+      document.getElementById("basketBtn").addEventListener("click", function () {
+        document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
+      });
       document.getElementById("sendWaBtn").addEventListener("click", function () {
         if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
-        if (!openWhatsApp(orderText())) showWaPending();
+        var text = orderText();
+        recordOrder(text);
+        if (!openWhatsApp(text)) showWaPending();
+        else toast("অর্ডারটি ওয়েবসাইটে জমা হয়েছে");
       });
       document.getElementById("copyBtn").addEventListener("click", function () {
         if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
@@ -807,7 +766,32 @@
       }
 
       document.getElementById("year").textContent = bn(new Date().getFullYear());
-      renderBasket(); syncAddButtons();
+      renderBasket();
+
+      // সেটিংস ও পণ্য লোড
+      fetch("_data/settings.json").then(function (r) { return r.json(); }).then(function (s) {
+        if (s && s.whatsapp_number) WHATSAPP_NUMBER = String(s.whatsapp_number).replace(/[^0-9]/g, "");
+      }).catch(function () {});
+      fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
+        renderProducts(data.products || []);
+      }).catch(function () {
+        document.getElementById("gridNote").textContent = "পণ্য লোড করা যায়নি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
+      });
+
+      // অ্যাডমিন লগইনের পর /admin-এ পাঠানো
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on("init", function (user) {
+          if (!user) {
+            window.netlifyIdentity.on("login", function () { document.location.href = "/admin/"; });
+          }
+        });
+      }
     </script>
-  </body>
+    <form name="orders" method="POST" data-netlify="true" hidden>
+      <input type="text" name="name" />
+      <input type="text" name="phone" />
+      <textarea name="address"></textarea>
+      <textarea name="order"></textarea>
+    </form>
+</body>
 </html>
