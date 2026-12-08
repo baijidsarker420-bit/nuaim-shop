@@ -181,6 +181,7 @@
       }
       .order-form input:focus, .order-form textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
       .grid-note { color: var(--ink-soft); }
+      .price { font-weight: 800; color: var(--green); font-size: 1.05rem; margin-top: .35rem; }
       /* ---------- products ---------- */
       .chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
       .chip {
@@ -311,8 +312,7 @@
       @media (prefers-color-scheme: dark) { .toast { background: var(--green); color: #101a0c; } }
       .toast.show { transform: translate(-50%, 0); }
     </style>
-      <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-  </head>
+    </head>
   <body>
     <header class="topbar">
       <div class="wrap topbar-in">
@@ -330,6 +330,7 @@
           <a href="#why">কেন আমরা</a>
           <a href="#order">কীভাবে অর্ডার</a>
           <a href="#faq">জিজ্ঞাসা</a>
+          <a href="/admin/">অ্যাডমিন লগইন</a>
         </nav>
         <button class="basket-btn" id="basketBtn" type="button" aria-label="আমার তালিকা দেখুন">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
@@ -356,7 +357,7 @@
             <div class="hero-points">
               <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> যত্নে বাছাই করা পণ্য</span>
               <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> সব পণ্য এক জায়গায়</span>
-              <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> WhatsApp-এ সহজ অর্ডার</span>
+              <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> ওয়েবসাইটে বা WhatsApp-এ সহজ অর্ডার</span>
             </div>
           </div>
           <div class="hero-photo">
@@ -378,15 +379,15 @@
           </div>
           <div class="strip-item">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>
-            <div><b>ঘরে বসে অর্ডার</b><span>WhatsApp-এ মেসেজ পাঠালেই অর্ডার শুরু</span></div>
+            <div><b>ঘরে বসে অর্ডার</b><span>ওয়েবসাইটের ফর্মে বা WhatsApp-এ অর্ডার করুন</span></div>
           </div>
           <div class="strip-item">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.586 8.586a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828Z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/></svg>
-            <div><b>দাম জানুন সহজে</b><span>WhatsApp-এ দাম ও বিস্তারিত জেনে নিন</span></div>
+            <div><b>দাম জানুন সহজে</b><span>অর্ডারের সময় দাম ও বিস্তারিত জেনে নিন</span></div>
           </div>
           <div class="strip-item">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
-            <div><b>সহজ অর্ডার</b><span>WhatsApp-এ মেসেজ করলেই অর্ডার সম্পন্ন</span></div>
+            <div><b>সহজ অর্ডার</b><span>কয়েকটি ক্লিকেই অর্ডার সম্পন্ন</span></div>
           </div>
         </div>
       </section>
@@ -397,7 +398,7 @@
           <div class="section-head">
             <span class="kicker">আমাদের সংগ্রহ</span>
             <h2>সব পণ্য এক জায়গায়</h2>
-            <p>পছন্দের পণ্য তালিকায় যোগ করুন, তারপর এক ক্লিকে পুরো অর্ডারটি WhatsApp-এ পাঠিয়ে দিন। প্রতিটি পণ্যের পাশের সবুজ বাটন দিয়েও সরাসরি সেই পণ্যটির অর্ডার করা যাবে।</p>
+            <p>পছন্দের পণ্য তালিকায় যোগ করুন, তারপর ওয়েবসাইটেই অর্ডার জমা দিন — অথবা এক ক্লিকে WhatsApp-এও পাঠাতে পারবেন। প্রতিটি পণ্যের পাশের সবুজ বাটন দিয়েও সরাসরি সেই পণ্যটির অর্ডার করা যাবে।</p>
           </div>
 
           <div class="chips" role="group" aria-label="পণ্যের ধরন অনুযায়ী ছাঁকুন">
@@ -418,8 +419,8 @@
         <div class="wrap">
           <div class="basket">
             <span class="kicker" style="color:var(--amber)">আমার অর্ডার তালিকা</span>
-            <h2>তালিকা তৈরি করুন, WhatsApp-এ পাঠান</h2>
-            <p class="sub">উপরের পণ্যগুলো থেকে পছন্দমতো তালিকায় যোগ করুন, পরিমাণ ঠিক করুন — তারপর এক ক্লিকে পুরো অর্ডারটি আমাদের WhatsApp-এ পাঠিয়ে দিন।</p>
+            <h2>তালিকা তৈরি করুন, অর্ডার করুন</h2>
+            <p class="sub">উপরের পণ্যগুলো থেকে পছন্দমতো তালিকায় যোগ করুন, পরিমাণ ঠিক করুন — তারপর নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে ওয়েবসাইটেই অর্ডার জমা দিন, অথবা WhatsApp-এও পাঠাতে পারবেন।</p>
 
             <div class="basket-empty" id="basketEmpty">আপনার তালিকা এখনো খালি। পণ্যের কার্ড থেকে “তালিকায় যোগ করুন” চাপুন।</div>
             <ul class="basket-list" id="basketList"></ul>
@@ -437,9 +438,10 @@
             </div>
 
             <div class="basket-actions">
+              <button class="btn btn-green" type="button" id="orderBtn">ওয়েবসাইটে অর্ডার করুন</button>
               <button class="btn btn-wa" type="button" id="sendWaBtn">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                WhatsApp-এ অর্ডার পাঠান
+                WhatsApp-এ পাঠান
               </button>
               <button class="btn btn-outline-w" type="button" id="copyBtn">অর্ডারের লেখা কপি করুন</button>
             </div>
@@ -471,7 +473,7 @@
               </div>
               <div class="why-item">
                 <span class="why-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg></span>
-                <div><b>প্রশ্ন থাকলে পাশে আছি</b><p>পণ্য নিয়ে যেকোনো প্রশ্ন বা সমস্যা থাকলে WhatsApp-এ জানান — আমরা যথাসাধ্য সাহায্য করবো।</p></div>
+                <div><b>প্রশ্ন থাকলে পাশে আছি</b><p>পণ্য নিয়ে যেকোনো প্রশ্ন বা সমস্যা থাকলে ফোনে বা WhatsApp-এ জানান — আমরা যথাসাধ্য সাহায্য করবো।</p></div>
               </div>
             </div>
           </div>
@@ -482,8 +484,8 @@
             </div>
             <div class="steps">
               <div class="step"><span class="step-num" aria-hidden="true"></span><div><b>পণ্য বেছে তালিকায় যোগ করুন</b><p>পছন্দের পণ্যগুলো “তালিকায় যোগ করুন” বাটনে চেপে নিন, চাইলে প্রতিটি পণ্যের পাশের WhatsApp বাটন দিয়েও সরাসরি অর্ডার করা যাবে।</p></div></div>
-              <div class="step"><span class="step-num" aria-hidden="true"></span><div><b>WhatsApp-এ অর্ডার পাঠান</b><p>“WhatsApp-এ অর্ডার পাঠান” বাটনে চাপলেই আপনার তালিকা মেসেজ আকারে তৈরি হয়ে যাবে — নাম, ঠিকানা ও ফোন নম্বর লিখে পাঠিয়ে দিন।</p></div></div>
-              <div class="step"><span class="step-num" aria-hidden="true"></span><div><b>অর্ডার নিশ্চিত করুন</b><p>আমরা WhatsApp-এ আপনার অর্ডারটি নিশ্চিত করবো এবং দাম ও ডেলিভারির বিস্তারিত জানিয়ে দেবো।</p></div></div>
+              <div class="step"><span class="step-num" aria-hidden="true"></span><div><b>ওয়েবসাইটে অর্ডার জমা দিন বা WhatsApp-এ পাঠান</b><p>নাম, মোবাইল নম্বর ও ঠিকানা লিখে “ওয়েবসাইটে অর্ডার করুন” বাটনে চাপলেই অর্ডার আমাদের কাছে পৌঁছে যাবে। চাইলে একই অর্ডার WhatsApp-এও পাঠাতে পারবেন।</p></div></div>
+              <div class="step"><span class="step-num" aria-hidden="true"></span><div><b>অর্ডার নিশ্চিত করুন</b><p>আমরা ফোনে বা WhatsApp-এ আপনার অর্ডারটি নিশ্চিত করবো এবং দাম ও ডেলিভারির বিস্তারিত জানিয়ে দেবো।</p></div></div>
             </div>
           </div>
         </div>
@@ -503,19 +505,19 @@
             </details>
             <details>
               <summary>ডেলিভারি পেতে কতদিন লাগবে?</summary>
-              <p>অর্ডার নিশ্চিত হওয়ার পর যত দ্রুত সম্ভব পণ্য পাঠিয়ে দেওয়া হয়। ডেলিভারির সময় এলাকা অনুযায়ী ভিন্ন হতে পারে — অর্ডারের সময় WhatsApp-এই সেটা জানিয়ে দেওয়া হবে।</p>
+              <p>অর্ডার নিশ্চিত হওয়ার পর যত দ্রুত সম্ভব পণ্য পাঠিয়ে দেওয়া হয়। ডেলিভারির সময় এলাকা অনুযায়ী ভিন্ন হতে পারে — অর্ডারের সময় ফোনে বা WhatsApp-এ সেটা জানিয়ে দেওয়া হবে।</p>
             </details>
             <details>
               <summary>পেমেন্ট কীভাবে করবো?</summary>
-              <p>পেমেন্টের উপায় অর্ডারের সময় WhatsApp-এই জানিয়ে দেওয়া হবে, যাতে আপনি সুবিধামতো পদ্ধতি বেছে নিতে পারেন।</p>
+              <p>পেমেন্টের উপায় অর্ডারের সময় ফোনে বা WhatsApp-এ জানিয়ে দেওয়া হবে, যাতে আপনি সুবিধামতো পদ্ধতি বেছে নিতে পারেন।</p>
             </details>
             <details>
               <summary>দাম জানবো কীভাবে?</summary>
-              <p>পণ্যের দাম ও বর্তমান স্টক জানতে WhatsApp-এ মেসেজ করুন — আপনার তালিকা পাঠালেই আমরা প্রতিটি পণ্যের দামসহ মোট হিসাব জানিয়ে দেবো।</p>
+              <p>ওয়েবসাইটে অর্ডার করলেই আমরা ফোনে বা WhatsApp-এ প্রতিটি পণ্যের দামসহ মোট হিসাব জানিয়ে দেবো। দাম ও বর্তমান স্টক জানতে WhatsApp-এও মেসেজ করতে পারেন।</p>
             </details>
             <details>
               <summary>পণ্যে সমস্যা থাকলে কী হবে?</summary>
-              <p>ভাঙা বা নষ্ট পণ্য পেলে WhatsApp-এ ছবিসহ জানান — আমরা দ্রুত সমাধানের জন্য আপনার সঙ্গে যোগাযোগ করবো।</p>
+              <p>ভাঙা বা নষ্ট পণ্য পেলে ফোনে বা WhatsApp-এ ছবিসহ জানান — আমরা দ্রুত সমাধানের জন্য আপনার সঙ্গে যোগাযোগ করবো।</p>
             </details>
           </div>
         </div>
@@ -529,8 +531,8 @@
               <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
             </span>
             <div>
-              <h3>WhatsApp-এই সব অর্ডার নেওয়া হয়</h3>
-              <p>আমাদের WhatsApp নম্বরটি এখানে খুব শীঘ্রই যোগ করা হবে। নম্বর যোগ হলেই এই পেজের সব WhatsApp বাটন সরাসরি চ্যাটে নিয়ে যাবে — ততক্ষণ পছন্দের পণ্য তালিকায় সাজিয়ে “অর্ডারের লেখা কপি করুন” দিয়ে অর্ডারটি গুছিয়ে রাখতে পারেন।</p>
+              <h3>ওয়েবসাইটে বা WhatsApp-এ অর্ডার নেওয়া হয়</h3>
+              <p>ওয়েবসাইটের অর্ডার ফর্ম দিয়েই এখন অর্ডার করা যাচ্ছে। আমাদের WhatsApp নম্বরটি এখানে খুব শীঘ্রই যোগ করা হবে — নম্বর যোগ হলেই এই পেজের WhatsApp বাটনগুলো সরাসরি চ্যাটেও অর্ডার পাঠাবে।</p>
             </div>
           </div>
         </div>
@@ -555,6 +557,19 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+      firebase.initializeApp({
+        apiKey: "AIzaSyCj4uxThY_AOL4DMNQgB5PW1fCp7Er-UYg",
+        authDomain: "nuim-shop.firebaseapp.com",
+        projectId: "nuim-shop",
+        storageBucket: "nuim-shop.firebasestorage.app",
+        messagingSenderId: "974388591662",
+        appId: "1:974388591662:web:d48d186ac63ee49efef3bf"
+      });
+      var DB = firebase.firestore();
+    </script>
     <script>
       var WHATSAPP_NUMBER = "";
       var bnDigits = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
@@ -583,15 +598,26 @@
         waNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
-      // অর্ডার ওয়েবসাইটের অ্যাডমিনে (Netlify Forms) জমা করা
-      function recordOrder(text) {
-        var body = new URLSearchParams();
-        body.append("form-name", "orders");
-        body.append("name", document.getElementById("custName").value || "");
-        body.append("phone", document.getElementById("custPhone").value || "");
-        body.append("address", document.getElementById("custAddress").value || "");
-        body.append("order", text);
-        fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() }).catch(function () {});
+      // অর্ডার ওয়েবসাইটের অ্যাডমিন প্যানেলে জমা করা
+      function custInfo() {
+        return {
+          name: document.getElementById("custName").value.trim(),
+          phone: document.getElementById("custPhone").value.trim(),
+          address: document.getElementById("custAddress").value.trim()
+        };
+      }
+      function recordOrder(text, items) {
+        var c = custInfo();
+        return DB.collection("orders").add({
+          name: c.name, phone: c.phone, address: c.address,
+          items: items || [], message: text, status: "new",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      function basketItems() {
+        var arr = [];
+        for (var k in basket) arr.push({ name: basket[k].name, qty: basket[k].qty, unit: basket[k].unit });
+        return arr;
       }
 
       // ---------- basket (in-memory only) ----------
@@ -688,6 +714,12 @@
           en.className = "en"; en.textContent = p.name_en || "";
           h3.appendChild(en);
           card.querySelector(".card-body p").textContent = p.description || "";
+          if (p.price) {
+            var priceEl = document.createElement("div");
+            priceEl.className = "price";
+            priceEl.textContent = "দাম: " + bn(p.price) + " টাকা";
+            card.querySelector(".card-body").insertBefore(priceEl, card.querySelector(".card-meta"));
+          }
           var pillEls = card.querySelectorAll(".pill");
           (p.pills || []).forEach(function (t, i) { if (pillEls[i]) pillEls[i].textContent = t; });
           grid.appendChild(card);
@@ -720,7 +752,7 @@
           btn.addEventListener("click", function () {
             var card = btn.closest(".card");
             var text = "আসসালামু আলাইকুম! Nuim Shop থেকে অর্ডার করতে চাই:\n\n১. " + card.getAttribute("data-name") + " — ১ " + card.getAttribute("data-unit") + "\n\nনাম: " + (document.getElementById("custName").value || "") + "\nমোবাইল: " + (document.getElementById("custPhone").value || "") + "\nঠিকানা: " + (document.getElementById("custAddress").value || "");
-            recordOrder(text);
+            recordOrder(text, [{ name: card.getAttribute("data-name"), qty: 1, unit: card.getAttribute("data-unit") }]).catch(function () {});
             if (!openWhatsApp(text)) {
               document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
               showWaPending();
@@ -742,12 +774,29 @@
       document.getElementById("basketBtn").addEventListener("click", function () {
         document.getElementById("basket").scrollIntoView({ behavior: "smooth" });
       });
+      document.getElementById("orderBtn").addEventListener("click", function () {
+        if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
+        var c = custInfo();
+        if (!c.name || !c.phone) { toast("অর্ডারের জন্য আপনার নাম ও মোবাইল নম্বর লিখুন"); document.getElementById("custName").focus(); return; }
+        var btn = document.getElementById("orderBtn");
+        btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+        recordOrder(orderText(), basketItems()).then(function () {
+          basket = {}; renderBasket(); syncAddButtons();
+          waNote.innerHTML = "ধন্যবাদ! আপনার অর্ডারটি ওয়েবসাইটে জমা হয়েছে। আমরা শীঘ্রই ফোনে বা WhatsApp-এ যোগাযোগ করে অর্ডারটি নিশ্চিত করবো।";
+          waNote.classList.add("show");
+          toast("অর্ডার সফলভাবে জমা হয়েছে");
+        }).catch(function () {
+          toast("দুঃখিত, আবার চেষ্টা করুন");
+        }).then(function () {
+          btn.disabled = false; btn.textContent = "ওয়েবসাইটে অর্ডার করুন";
+        });
+      });
       document.getElementById("sendWaBtn").addEventListener("click", function () {
         if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
         var text = orderText();
-        recordOrder(text);
+        recordOrder(text, basketItems()).catch(function () {});
         if (!openWhatsApp(text)) showWaPending();
-        else toast("অর্ডারটি ওয়েবসাইটে জমা হয়েছে");
+        else toast("অর্ডারটি ওয়েবসাইটেও জমা হয়েছে");
       });
       document.getElementById("copyBtn").addEventListener("click", function () {
         if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
@@ -768,30 +817,33 @@
       document.getElementById("year").textContent = bn(new Date().getFullYear());
       renderBasket();
 
-      // সেটিংস ও পণ্য লোড
-      fetch("_data/settings.json").then(function (r) { return r.json(); }).then(function (s) {
-        if (s && s.whatsapp_number) WHATSAPP_NUMBER = String(s.whatsapp_number).replace(/[^0-9]/g, "");
+      // সেটিংস ও পণ্য লোড (অ্যাডমিন প্যানেল থেকে; না পেলে সংরক্ষিত তালিকা)
+      DB.collection("settings").doc("main").get().then(function (doc) {
+        if (doc.exists && doc.data().whatsapp_number) {
+          WHATSAPP_NUMBER = String(doc.data().whatsapp_number).replace(/[^0-9]/g, "");
+        } else {
+          return fetch("_data/settings.json").then(function (r) { return r.json(); }).then(function (s) {
+            if (s && s.whatsapp_number) WHATSAPP_NUMBER = String(s.whatsapp_number).replace(/[^0-9]/g, "");
+          });
+        }
       }).catch(function () {});
-      fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
-        renderProducts(data.products || []);
+      DB.collection("products").orderBy("sort").get().then(function (snap) {
+        if (!snap.empty) {
+          var arr = [];
+          snap.forEach(function (d) { var p = d.data(); p.id = d.id; arr.push(p); });
+          renderProducts(arr);
+        } else {
+          return fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
+            renderProducts(data.products || []);
+          });
+        }
       }).catch(function () {
-        document.getElementById("gridNote").textContent = "পণ্য লোড করা যায়নি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
-      });
-
-      // অ্যাডমিন লগইনের পর /admin-এ পাঠানো
-      if (window.netlifyIdentity) {
-        window.netlifyIdentity.on("init", function (user) {
-          if (!user) {
-            window.netlifyIdentity.on("login", function () { document.location.href = "/admin/"; });
-          }
+        fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
+          renderProducts(data.products || []);
+        }).catch(function () {
+          document.getElementById("gridNote").textContent = "পণ্য লোড করা যায়নি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
         });
-      }
+      });
     </script>
-    <form name="orders" method="POST" data-netlify="true" hidden>
-      <input type="text" name="name" />
-      <input type="text" name="phone" />
-      <textarea name="address"></textarea>
-      <textarea name="order"></textarea>
-    </form>
 </body>
 </html>
