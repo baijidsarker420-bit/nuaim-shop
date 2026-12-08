@@ -432,6 +432,9 @@
               <label>ঠিকানা
                 <textarea id="custAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
               </label>
+              <label>ইমেইল (ঐচ্ছিক — অর্ডারের কপি ইমেইলে পেতে)
+                <input type="email" id="custEmail" autocomplete="email" placeholder="you@example.com" />
+              </label>
             </div>
 
             <div class="basket-actions">
@@ -569,6 +572,7 @@
     </script>
     <script>
       var WHATSAPP_NUMBER = "";
+      var NOTIFY_EMAIL = "baijidsarker420@gmail.com";
       var bnDigits = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
       function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return bnDigits[+d]; }); }
 
@@ -607,9 +611,32 @@
         var c = custInfo();
         return DB.collection("orders").add({
           name: c.name, phone: c.phone, address: c.address,
+          email: (document.getElementById("custEmail").value || "").trim(),
           items: items || [], message: text, status: "new",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+      }
+      function emailOrder(text) {
+        var c = custInfo();
+        var payload = {
+          _subject: "Nuim Shop — নতুন অর্ডার",
+          _template: "table",
+          _captcha: "false",
+          name: c.name || "",
+          phone: c.phone || "",
+          address: c.address || "",
+          order: text
+        };
+        var em = (document.getElementById("custEmail").value || "").trim();
+        if (em) {
+          payload.email = em;
+          payload._autoresponse = "ধন্যবাদ! Nuim Shop-এ আপনার অর্ডারটি আমরা পেয়েছি। শীঘ্রই ফোনে বা WhatsApp-এ যোগাযোগ করে অর্ডারটি নিশ্চিত করা হবে।\n\nআপনার অর্ডার:\n" + text;
+        }
+        fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
       }
       function basketItems() {
         var arr = [];
@@ -778,6 +805,7 @@
         var btn = document.getElementById("orderBtn");
         btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
         recordOrder(orderText(), basketItems()).then(function () {
+          emailOrder(orderText());
           basket = {}; renderBasket(); syncAddButtons();
           waNote.innerHTML = "ধন্যবাদ! আপনার অর্ডারটি ওয়েবসাইটে জমা হয়েছে। আমরা শীঘ্রই ফোনে বা WhatsApp-এ যোগাযোগ করে অর্ডারটি নিশ্চিত করবো।";
           waNote.classList.add("show");
@@ -792,6 +820,7 @@
         if (!Object.keys(basket).length) { toast("আগে তালিকায় অন্তত একটি পণ্য যোগ করুন"); return; }
         var text = orderText();
         recordOrder(text, basketItems()).catch(function () {});
+        emailOrder(text);
         if (!openWhatsApp(text)) showWaPending();
         else toast("অর্ডারটি ওয়েবসাইটেও জমা হয়েছে");
       });
@@ -838,6 +867,7 @@
 
       // সেটিংস ও পণ্য লোড (অ্যাডমিন প্যানেল থেকে; না পেলে সংরক্ষিত তালিকা)
       DB.collection("settings").doc("main").get().then(function (doc) {
+        if (doc.exists && doc.data().notify_email) NOTIFY_EMAIL = String(doc.data().notify_email);
         if (doc.exists && doc.data().whatsapp_number) {
           WHATSAPP_NUMBER = String(doc.data().whatsapp_number).replace(/[^0-9]/g, "");
         } else {
