@@ -173,6 +173,10 @@
             <input id="sWhatsapp" inputmode="tel" placeholder="8801XXXXXXXXX" />
           </label>
           <p class="muted">এই নম্বরেই সাইটের WhatsApp বাটন দিয়ে অর্ডার যাবে। খালি রাখলে WhatsApp বাটন অর্ডার শুধু ওয়েবসাইটে জমা করবে।</p>
+          <label>অর্ডারের খবর যে ইমেইলে যাবে
+            <input id="sNotifyEmail" type="email" placeholder="you@example.com" />
+          </label>
+          <p class="muted">নতুন অর্ডার এলেই এই ইমেইলে খবর যাবে। ক্রেতা অর্ডারের সময় নিজের ইমেইল দিলে সেও অর্ডারের একটা কপি ইমেইলে পাবে। ইমেইল বদলালে প্রথম অর্ডারের সময় নতুন ঠিকানায় একটা চালুকরণ (Activate) ইমেইল যাবে — ওটায় চাপ দিলেই চালু হবে।</p>
           <button class="primary" type="submit">সংরক্ষণ করুন</button>
         </form>
       </div>
@@ -594,13 +598,16 @@
   // ---------- settings ----------
   function loadSettings() {
     DB.collection("settings").doc("main").get().then(function (doc) {
-      if (doc.exists) $("sWhatsapp").value = doc.data().whatsapp_number || "";
+      if (doc.exists) {
+        $("sWhatsapp").value = doc.data().whatsapp_number || "";
+        $("sNotifyEmail").value = doc.data().notify_email || "";
+      }
     });
   }
   $("settingsForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var num = $("sWhatsapp").value.replace(/[^0-9]/g, "");
-    DB.collection("settings").doc("main").set({ whatsapp_number: num }, { merge: true })
+    DB.collection("settings").doc("main").set({ whatsapp_number: num, notify_email: $("sNotifyEmail").value.trim() }, { merge: true })
       .then(function () { msg("সেটিংস সংরক্ষণ হয়েছে"); })
       .catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
   });
