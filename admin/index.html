@@ -73,6 +73,7 @@
     <div class="tabs" role="tablist">
       <button type="button" data-tab="orders" aria-selected="true">অর্ডারসমূহ</button>
       <button type="button" data-tab="products" aria-selected="false">পণ্যসমূহ</button>
+      <button type="button" data-tab="categories" aria-selected="false">ক্যাটাগরি</button>
       <button type="button" data-tab="settings" aria-selected="false">সেটিংস</button>
     </div>
     <div class="msg ok" id="panelMsg"></div>
@@ -96,12 +97,8 @@
           <input type="hidden" id="pId" />
           <label>পণ্যের নাম (বাংলা) <input id="pNameBn" required /></label>
           <label>নাম (ইংরেজি) <input id="pNameEn" /></label>
-          <label>ধরন
-            <select id="pCategory">
-              <option value="sweet">মিষ্টি ও ফল</option>
-              <option value="oil">তেল ও ঘি</option>
-              <option value="grain">চাল ও মসলা</option>
-            </select>
+          <label>ক্যাটাগরি
+            <select id="pCategory"></select>
           </label>
           <label>একক <input id="pUnit" placeholder="কেজি / লিটার / প্যাকেট" /></label>
           <label>দাম (টাকা, ঐচ্ছিক) <input id="pPrice" inputmode="numeric" placeholder="যেমন ৫৫০" /></label>
@@ -132,6 +129,25 @@
             <button type="button" id="cancelEdit" class="hidden">বাতিল</button>
           </div>
         </form>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="tab-categories" class="hidden">
+      <div id="catSeedBox" class="card hidden">
+        <h2>এখনো কোনো ক্যাটাগরি নেই</h2>
+        <p class="muted">এক ক্লিকে প্রাথমিক ৩টি ক্যাটাগরি (মিষ্টি ও ফল, তেল ও ঘি, চাল ও মসলা) যোগ করে নিন — পরে নিজের মতো আরও যোগ করতে পারবেন।</p>
+        <button class="primary" id="catSeedBtn" type="button">৩টি ক্যাটাগরি যোগ করুন</button>
+      </div>
+      <div id="categoriesList"></div>
+      <div class="card">
+        <h2>নতুন ক্যাটাগরি যোগ করুন</h2>
+        <form id="categoryForm">
+          <label>ক্যাটাগরির নাম <input id="cName" required placeholder="যেমন: শুকনো ফল" /></label>
+          <label>ক্রম (ছোট সংখ্যা আগে দেখাবে) <input id="cSort" type="number" value="40" /></label>
+          <button class="primary" type="submit">ক্যাটাগরি যোগ করুন</button>
+        </form>
+        <p class="muted" style="margin-top:.8rem">পণ্যের কোনো সংখ্যাসীমা নেই — যত খুশি পণ্য যোগ করতে পারবেন, প্রতিটি পণ্য যেকোনো ক্যাটাগরিতে রাখা যাবে।</p>
       </div>
     </section>
 
@@ -216,7 +232,7 @@
     b.addEventListener("click", function () {
       document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
       b.setAttribute("aria-selected", "true");
-      ["orders", "products", "settings"].forEach(function (t) {
+      ["orders", "products", "categories", "settings"].forEach(function (t) {
         $("tab-" + t).classList.toggle("hidden", t !== b.getAttribute("data-tab"));
       });
     });
@@ -226,7 +242,7 @@
   function startPanel() {
     if (panelStarted) return;
     panelStarted = true;
-    loadOrders(); loadProducts(); loadSettings();
+    loadOrders(); loadProducts(); loadSettings(); loadCategories();
   }
 
   // ---------- orders ----------
@@ -424,6 +440,56 @@
     }).then(function () { msg("৬টি পণ্য যোগ হয়েছে"); })
       .catch(function () { msg("পণ্য যোগ করা যায়নি — আবার চেষ্টা করুন"); })
       .then(function () { $("seedBtn").disabled = false; $("seedBtn").textContent = "৬টি পণ্য যোগ করুন"; });
+  });
+
+  // ---------- categories ----------
+  function loadCategories() {
+    DB.collection("categories").orderBy("sort").onSnapshot(function (snap) {
+      $("catSeedBox").classList.toggle("hidden", !snap.empty);
+      var sel = $("pCategory");
+      var keep = sel.value;
+      sel.innerHTML = "";
+      var list = $("categoriesList");
+      list.innerHTML = "";
+      if (snap.empty) {
+        [["sweet", "মিষ্টি ও ফল"], ["oil", "তেল ও ঘি"], ["grain", "চাল ও মসলা"]].forEach(function (pair) {
+          var o = document.createElement("option"); o.value = pair[0]; o.textContent = pair[1]; sel.appendChild(o);
+        });
+      }
+      snap.forEach(function (doc) {
+        var c = doc.data();
+        var o = document.createElement("option");
+        o.value = doc.id; o.textContent = c.name_bn || doc.id;
+        sel.appendChild(o);
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = '<div class="row" style="justify-content:space-between"><b></b><button type="button" class="danger">মুছুন</button></div>';
+        card.querySelector("b").textContent = c.name_bn || doc.id;
+        card.querySelector("button").addEventListener("click", function () {
+          if (confirm("এই ক্যাটাগরি মুছবেন? এর পণ্যগুলো থেকে যাবে, শুধু ক্যাটাগরির নামটি যাবে।")) {
+            DB.collection("categories").doc(doc.id).delete().then(function () { msg("ক্যাটাগরি মোছা হয়েছে"); });
+          }
+        });
+        list.appendChild(card);
+      });
+      if (keep) sel.value = keep;
+    });
+  }
+  $("categoryForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("cName").value.trim();
+    if (!name) return;
+    DB.collection("categories").add({ name_bn: name, sort: parseInt($("cSort").value, 10) || 40 })
+      .then(function () { msg("ক্যাটাগরি যোগ হয়েছে"); $("categoryForm").reset(); $("cSort").value = 40; })
+      .catch(function () { msg("যোগ করা যায়নি — আবার চেষ্টা করুন"); });
+  });
+  $("catSeedBtn").addEventListener("click", function () {
+    var batch = DB.batch();
+    batch.set(DB.collection("categories").doc("sweet"), { name_bn: "মিষ্টি ও ফল", sort: 10 });
+    batch.set(DB.collection("categories").doc("oil"), { name_bn: "তেল ও ঘি", sort: 20 });
+    batch.set(DB.collection("categories").doc("grain"), { name_bn: "চাল ও মসলা", sort: 30 });
+    batch.commit().then(function () { msg("৩টি ক্যাটাগরি যোগ হয়েছে"); })
+      .catch(function () { msg("যোগ করা যায়নি — আবার চেষ্টা করুন"); });
   });
 
   // ---------- settings ----------
