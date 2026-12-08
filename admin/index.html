@@ -1,12 +1,384 @@
 <!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nuim Shop — অ্যাডমিন</title>
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nuim Shop — অ্যাডমিন প্যানেল</title>
+<style>
+  :root { --green:#2e5b27; --green-deep:#1d3d1a; --bg:#faf6ec; --surface:#fffdf6; --ink:#22301c; --ink-soft:#4c5a43; --line:#ddd3b8; --red:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Bengali", sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 1rem; }
+  header.top { background:var(--green-deep); color:#fff; padding:.9rem 1rem; }
+  header.top .wrap { display:flex; align-items:center; justify-content:space-between; padding:0 1rem; }
+  header.top b { font-size:1.15rem; }
+  button { font:inherit; cursor:pointer; border-radius:.6rem; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); padding:.5rem .9rem; }
+  button.primary { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
+  button.danger { color:var(--red); border-color:var(--red); }
+  button:disabled { opacity:.55; cursor:default; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:1rem; padding:1.1rem; margin:1rem 0; }
+  label { display:grid; gap:.3rem; font-weight:600; margin:.6rem 0; font-size:.95rem; }
+  input, select, textarea { font:inherit; padding:.6rem .75rem; border:1.5px solid var(--line); border-radius:.6rem; background:#fff; color:var(--ink); width:100%; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--green); outline-offset:1px; }
+  .tabs { display:flex; gap:.5rem; margin:1rem 0 .2rem; flex-wrap:wrap; }
+  .tabs button[aria-selected="true"] { background:var(--green); color:#fff; border-color:var(--green); font-weight:700; }
+  .row { display:flex; gap:.8rem; align-items:center; }
+  .row img { width:64px; height:64px; object-fit:cover; border-radius:.6rem; border:1px solid var(--line); }
+  .muted { color:var(--ink-soft); font-size:.92rem; }
+  .badge { display:inline-block; padding:.1rem .55rem; border-radius:99px; font-size:.8rem; font-weight:700; background:#f3d9a4; color:#6b4e00; }
+  .badge.done { background:#d8e8c8; color:var(--green-deep); }
+  .order-items { white-space:pre-line; }
+  .hidden { display:none !important; }
+  .msg { margin:.7rem 0; font-weight:600; }
+  .err { color:var(--red); }
+  .ok { color:var(--green); }
+  .login-box { max-width:420px; margin:8vh auto; }
+  h1 { font-size:1.4rem; } h2 { font-size:1.15rem; margin:.2rem 0 .6rem; }
+  .actions { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.7rem; }
+  a { color:var(--green); }
+</style>
 </head>
 <body>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+
+<!-- LOGIN -->
+<div id="loginView" class="wrap login-box hidden">
+  <div class="card">
+    <h1>Nuim Shop — অ্যাডমিন</h1>
+    <p class="muted">আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগ ইন করুন।</p>
+    <form id="loginForm">
+      <label>ইমেইল
+        <input type="email" id="loginEmail" required autocomplete="username" placeholder="you@example.com" />
+      </label>
+      <label>পাসওয়ার্ড
+        <input type="password" id="loginPass" required autocomplete="current-password" placeholder="পাসওয়ার্ড" />
+      </label>
+      <div class="msg err" id="loginErr"></div>
+      <button class="primary" type="submit" id="loginBtn" style="width:100%">লগ ইন করুন</button>
+    </form>
+    <p class="muted" style="margin-top:.9rem"><a href="#" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</a> — চাপ দিলে ইমেইলে পাসওয়ার্ড বদলানোর লিংক যাবে।</p>
+    <div class="msg ok" id="loginOk"></div>
+    <p class="muted"><a href="/">← ওয়েবসাইটে ফিরে যান</a></p>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="panelView" class="hidden">
+  <header class="top">
+    <div class="wrap">
+      <b>Nuim Shop — অ্যাডমিন প্যানেল</b>
+      <button id="logoutBtn" type="button">লগ আউট</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="orders" aria-selected="true">অর্ডারসমূহ</button>
+      <button type="button" data-tab="products" aria-selected="false">পণ্যসমূহ</button>
+      <button type="button" data-tab="settings" aria-selected="false">সেটিংস</button>
+    </div>
+    <div class="msg ok" id="panelMsg"></div>
+
+    <!-- ORDERS -->
+    <section id="tab-orders">
+      <div id="ordersList"><p class="muted">অর্ডার লোড হচ্ছে…</p></div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="tab-products" class="hidden">
+      <div id="seedBox" class="card hidden">
+        <h2>এখনো কোনো পণ্য যোগ করা হয়নি</h2>
+        <p class="muted">এক ক্লিকে বর্তমান ৬টি পণ্য (মধু, খেজুর, সরিষার তেল, চাল, মসলা, ঘি) যোগ করে নিন — পরে যেকোনো সময় বদলাতে পারবেন।</p>
+        <button class="primary" id="seedBtn" type="button">৬টি পণ্য যোগ করুন</button>
+      </div>
+      <div id="productsList"></div>
+      <div class="card">
+        <h2 id="formTitle">নতুন পণ্য যোগ করুন</h2>
+        <form id="productForm">
+          <input type="hidden" id="pId" />
+          <label>পণ্যের নাম (বাংলা) <input id="pNameBn" required /></label>
+          <label>নাম (ইংরেজি) <input id="pNameEn" /></label>
+          <label>ধরন
+            <select id="pCategory">
+              <option value="sweet">মিষ্টি ও ফল</option>
+              <option value="oil">তেল ও ঘি</option>
+              <option value="grain">চাল ও মসলা</option>
+            </select>
+          </label>
+          <label>একক <input id="pUnit" placeholder="কেজি / লিটার / প্যাকেট" /></label>
+          <label>দাম (টাকা, ঐচ্ছিক) <input id="pPrice" inputmode="numeric" placeholder="যেমন ৫৫০" /></label>
+          <label>ট্যাগ (ছবির ওপরে ছোট লেখা) <input id="pTag" /></label>
+          <label>বিবরণ <textarea id="pDesc" rows="3"></textarea></label>
+          <label>বৈশিষ্ট্য (কমা দিয়ে আলাদা করুন) <input id="pPills" placeholder="ভেজালমুক্ত, কাঁচের জারে প্যাকেজিং" /></label>
+          <label>ছবি — তালিকা থেকে বাছুন
+            <select id="pImagePick">
+              <option value="assets/honey.jpg">মধুর ছবি</option>
+              <option value="assets/dates.jpg">খেজুরের ছবি</option>
+              <option value="assets/oil.jpg">সরিষার তেলের ছবি</option>
+              <option value="assets/rice.webp">চালের ছবি</option>
+              <option value="assets/spices.jpg">মসলার ছবি</option>
+              <option value="assets/ghee.jpg">ঘিয়ের ছবি</option>
+              <option value="assets/hero.jpg">প্রধান ছবি</option>
+              <option value="">নিচে লিংক দেব</option>
+            </select>
+          </label>
+          <label>অথবা ছবির লিংক <input id="pImageUrl" placeholder="https://…" /></label>
+          <label>ছবির বর্ণনা <input id="pAlt" /></label>
+          <label>ক্রম (ছোট সংখ্যা আগে দেখাবে) <input id="pSort" type="number" value="10" /></label>
+          <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="pAvailable" checked style="width:auto" /> সাইটে দেখানো হচ্ছে</label>
+          <div class="actions">
+            <button class="primary" type="submit">সংরক্ষণ করুন</button>
+            <button type="button" id="cancelEdit" class="hidden">বাতিল</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>সেটিংস</h2>
+        <form id="settingsForm">
+          <label>WhatsApp নম্বর (দেশের কোডসহ, যেমন 8801XXXXXXXXX)
+            <input id="sWhatsapp" inputmode="tel" placeholder="8801XXXXXXXXX" />
+          </label>
+          <p class="muted">এই নম্বরেই সাইটের WhatsApp বাটন দিয়ে অর্ডার যাবে। খালি রাখলে WhatsApp বাটন অর্ডার শুধু ওয়েবসাইটে জমা করবে।</p>
+          <button class="primary" type="submit">সংরক্ষণ করুন</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>দরকারি লিংক</h2>
+        <p class="muted">
+          ওয়েবসাইট: <a href="/" target="_blank" rel="noopener">সাইট দেখুন</a><br />
+          অর্ডার এখানেই (অর্ডারসমূহ ট্যাবে) আসবে — আলাদা কোথাও দেখতে হবে না।
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyCj4uxThY_AOL4DMNQgB5PW1fCp7Er-UYg",
+    authDomain: "nuim-shop.firebaseapp.com",
+    projectId: "nuim-shop",
+    storageBucket: "nuim-shop.firebasestorage.app",
+    messagingSenderId: "974388591662",
+    appId: "1:974388591662:web:d48d186ac63ee49efef3bf"
+  });
+  var ADMIN_EMAIL = "baijidsarker420@gmail.com";
+  var auth = firebase.auth();
+  var DB = firebase.firestore();
+  var bnDigits = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return bnDigits[+d]; }); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function msg(t) { $("panelMsg").textContent = t || ""; if (t) setTimeout(function () { $("panelMsg").textContent = ""; }, 3500); }
+
+  // ---------- auth ----------
+  auth.onAuthStateChanged(function (user) {
+    if (user && user.email === ADMIN_EMAIL) {
+      $("loginView").classList.add("hidden");
+      $("panelView").classList.remove("hidden");
+      startPanel();
+    } else {
+      if (user) { auth.signOut(); $("loginErr").textContent = "এই ইমেইল দিয়ে অ্যাডমিনে ঢোকা যাবে না।"; }
+      $("panelView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+    }
+  });
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("loginErr").textContent = ""; $("loginOk").textContent = "";
+    $("loginBtn").disabled = true; $("loginBtn").textContent = "লগ ইন হচ্ছে…";
+    auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
+      .catch(function (err) {
+        $("loginErr").textContent = "লগ ইন হয়নি — ইমেইল বা পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।";
+      })
+      .then(function () { $("loginBtn").disabled = false; $("loginBtn").textContent = "লগ ইন করুন"; });
+  });
+  $("forgotLink").addEventListener("click", function (e) {
+    e.preventDefault();
+    var email = $("loginEmail").value.trim();
+    if (!email) { $("loginErr").textContent = "আগে ইমেইলটা লিখুন, তারপর এই লিংকে চাপ দিন।"; return; }
+    auth.sendPasswordResetEmail(email).then(function () {
+      $("loginOk").textContent = "পাসওয়ার্ড বদলানোর লিংক আপনার ইমেইলে পাঠানো হয়েছে।";
+    }).catch(function () { $("loginErr").textContent = "ইমেইল পাঠানো যায়নি — ইমেইলটা ঠিক আছে কিনা দেখুন।"; });
+  });
+  $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
+
+  // ---------- tabs ----------
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
+      b.setAttribute("aria-selected", "true");
+      ["orders", "products", "settings"].forEach(function (t) {
+        $("tab-" + t).classList.toggle("hidden", t !== b.getAttribute("data-tab"));
+      });
+    });
+  });
+
+  var panelStarted = false;
+  function startPanel() {
+    if (panelStarted) return;
+    panelStarted = true;
+    loadOrders(); loadProducts(); loadSettings();
+  }
+
+  // ---------- orders ----------
+  function fmtDate(ts) {
+    if (!ts) return "";
+    var d = ts.toDate ? ts.toDate() : new Date(ts);
+    return bn(d.toLocaleString("bn-BD"));
+  }
+  function loadOrders() {
+    DB.collection("orders").orderBy("createdAt", "desc").limit(100).onSnapshot(function (snap) {
+      var box = $("ordersList");
+      if (snap.empty) { box.innerHTML = '<div class="card"><p class="muted">এখনো কোনো অর্ডার আসেনি। ওয়েবসাইট থেকে কেউ অর্ডার করলেই এখানে দেখা যাবে।</p></div>'; return; }
+      box.innerHTML = "";
+      snap.forEach(function (doc) {
+        var o = doc.data();
+        var items = (o.items || []).map(function (it) { return "• " + it.name + " — " + bn(it.qty) + " " + (it.unit || ""); }).join("\n");
+        if (!items && o.message) items = o.message;
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="row" style="justify-content:space-between"><b></b><span class="badge' + (o.status === "done" ? " done" : "") + '">' + (o.status === "done" ? "সম্পন্ন" : "নতুন অর্ডার") + '</span></div>' +
+          '<p class="muted" style="margin:.3rem 0"></p>' +
+          '<p class="order-items" style="margin:.4rem 0"></p>' +
+          '<p style="margin:.3rem 0"></p>' +
+          '<div class="actions"></div>';
+        card.querySelector("b").textContent = (o.name || "নাম নেই") + " · " + (o.phone || "");
+        card.querySelector(".muted").textContent = fmtDate(o.createdAt);
+        card.querySelector(".order-items").textContent = items;
+        card.querySelectorAll("p")[2].textContent = o.address ? ("ঠিকানা: " + o.address) : "";
+        var actions = card.querySelector(".actions");
+        if (o.status !== "done") {
+          var doneBtn = document.createElement("button");
+          doneBtn.className = "primary"; doneBtn.textContent = "সম্পন্ন করুন";
+          doneBtn.addEventListener("click", function () { DB.collection("orders").doc(doc.id).update({ status: "done" }).then(function () { msg("অর্ডার সম্পন্ন হিসেবে রাখা হয়েছে"); }); });
+          actions.appendChild(doneBtn);
+        }
+        var delBtn = document.createElement("button");
+        delBtn.className = "danger"; delBtn.textContent = "মুছুন";
+        delBtn.addEventListener("click", function () {
+          if (confirm("এই অর্ডারটি মুছে ফেলবেন?")) DB.collection("orders").doc(doc.id).delete().then(function () { msg("অর্ডার মোছা হয়েছে"); });
+        });
+        actions.appendChild(delBtn);
+        box.appendChild(card);
+      });
+    }, function () {
+      $("ordersList").innerHTML = '<div class="card"><p class="muted">অর্ডার লোড করা যায়নি — পেজটি রিফ্রেশ করুন।</p></div>';
+    });
+  }
+
+  // ---------- products ----------
+  var SEED = null;
+  function loadProducts() {
+    DB.collection("products").orderBy("sort").onSnapshot(function (snap) {
+      var box = $("productsList");
+      $("seedBox").classList.toggle("hidden", !snap.empty);
+      box.innerHTML = "";
+      snap.forEach(function (doc) {
+        var p = doc.data();
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="row"><img alt="" /><div><b></b><div class="muted"></div></div></div>' +
+          '<div class="actions"><button type="button" class="edit">বদলান</button><button type="button" class="danger del">মুছুন</button></div>';
+        var img = card.querySelector("img");
+        img.src = "../" + p.image; if (/^https?:/.test(p.image || "")) img.src = p.image;
+        card.querySelector("b").textContent = p.name_bn || doc.id;
+        card.querySelector(".muted").textContent = (p.available === false ? "সাইটে লুকানো আছে" : "সাইটে দেখানো হচ্ছে") + (p.price ? " · দাম: " + bn(p.price) + " টাকা" : "");
+        card.querySelector(".edit").addEventListener("click", function () { fillForm(doc.id, p); });
+        card.querySelector(".del").addEventListener("click", function () {
+          if (confirm("“" + (p.name_bn || "") + "” মুছে ফেলবেন?")) DB.collection("products").doc(doc.id).delete().then(function () { msg("পণ্য মোছা হয়েছে"); });
+        });
+        box.appendChild(card);
+      });
+    });
+  }
+  function fillForm(id, p) {
+    $("pId").value = id;
+    $("pNameBn").value = p.name_bn || "";
+    $("pNameEn").value = p.name_en || "";
+    $("pCategory").value = p.category || "sweet";
+    $("pUnit").value = p.unit || "";
+    $("pPrice").value = p.price || "";
+    $("pTag").value = p.tag || "";
+    $("pDesc").value = p.description || "";
+    $("pPills").value = (p.pills || []).join(", ");
+    if (/^https?:/.test(p.image || "")) { $("pImageUrl").value = p.image; $("pImagePick").value = ""; }
+    else { $("pImagePick").value = p.image || ""; $("pImageUrl").value = ""; }
+    $("pAlt").value = p.alt || "";
+    $("pSort").value = p.sort != null ? p.sort : 10;
+    $("pAvailable").checked = p.available !== false;
+    $("formTitle").textContent = "পণ্য বদলান: " + (p.name_bn || "");
+    $("cancelEdit").classList.remove("hidden");
+    $("productForm").scrollIntoView({ behavior: "smooth" });
+  }
+  function resetForm() {
+    $("productForm").reset();
+    $("pId").value = ""; $("pSort").value = 10; $("pAvailable").checked = true;
+    $("formTitle").textContent = "নতুন পণ্য যোগ করুন";
+    $("cancelEdit").classList.add("hidden");
+  }
+  $("cancelEdit").addEventListener("click", resetForm);
+  function slugify(s) {
+    return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("p" + Date.now());
+  }
+  $("productForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = $("pId").value || slugify($("pNameEn").value || $("pNameBn").value);
+    var image = $("pImageUrl").value.trim() || $("pImagePick").value;
+    var data = {
+      name_bn: $("pNameBn").value.trim(),
+      name_en: $("pNameEn").value.trim(),
+      category: $("pCategory").value,
+      unit: $("pUnit").value.trim(),
+      price: $("pPrice").value.trim(),
+      tag: $("pTag").value.trim(),
+      description: $("pDesc").value.trim(),
+      pills: $("pPills").value.split(",").map(function (x) { return x.trim(); }).filter(Boolean),
+      image: image,
+      alt: $("pAlt").value.trim(),
+      sort: parseInt($("pSort").value, 10) || 10,
+      contain: image.indexOf("oil") > -1,
+      available: $("pAvailable").checked
+    };
+    DB.collection("products").doc(id).set(data).then(function () {
+      msg("পণ্য সংরক্ষণ হয়েছে — ১-২ মিনিটে সাইটে দেখা যাবে");
+      resetForm();
+    }).catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+  });
+  $("seedBtn").addEventListener("click", function () {
+    $("seedBtn").disabled = true; $("seedBtn").textContent = "যোগ হচ্ছে…";
+    fetch("../_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
+      var batch = DB.batch();
+      (data.products || []).forEach(function (p, i) {
+        var copy = Object.assign({}, p); copy.sort = (i + 1) * 10;
+        batch.set(DB.collection("products").doc(p.id), copy);
+      });
+      return batch.commit();
+    }).then(function () { msg("৬টি পণ্য যোগ হয়েছে"); })
+      .catch(function () { msg("পণ্য যোগ করা যায়নি — আবার চেষ্টা করুন"); })
+      .then(function () { $("seedBtn").disabled = false; $("seedBtn").textContent = "৬টি পণ্য যোগ করুন"; });
+  });
+
+  // ---------- settings ----------
+  function loadSettings() {
+    DB.collection("settings").doc("main").get().then(function (doc) {
+      if (doc.exists) $("sWhatsapp").value = doc.data().whatsapp_number || "";
+    });
+  }
+  $("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var num = $("sWhatsapp").value.replace(/[^0-9]/g, "");
+    DB.collection("settings").doc("main").set({ whatsapp_number: num }, { merge: true })
+      .then(function () { msg("সেটিংস সংরক্ষণ হয়েছে"); })
+      .catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+  });
+</script>
 </body>
 </html>
