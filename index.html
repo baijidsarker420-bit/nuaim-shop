@@ -401,11 +401,8 @@
             <p>পছন্দের পণ্য তালিকায় যোগ করুন, তারপর ওয়েবসাইটেই অর্ডার জমা দিন — অথবা এক ক্লিকে WhatsApp-এও পাঠাতে পারবেন। প্রতিটি পণ্যের পাশের সবুজ বাটন দিয়েও সরাসরি সেই পণ্যটির অর্ডার করা যাবে।</p>
           </div>
 
-          <div class="chips" role="group" aria-label="পণ্যের ধরন অনুযায়ী ছাঁকুন">
+          <div class="chips" id="chips" role="group" aria-label="পণ্যের ধরন অনুযায়ী ছাঁকুন">
             <button class="chip" type="button" data-filter="all" aria-pressed="true">সব পণ্য</button>
-            <button class="chip" type="button" data-filter="sweet" aria-pressed="false">মিষ্টি ও ফল</button>
-            <button class="chip" type="button" data-filter="oil" aria-pressed="false">তেল ও ঘি</button>
-            <button class="chip" type="button" data-filter="grain" aria-pressed="false">চাল ও মসলা</button>
           </div>
 
           <div class="grid" id="productGrid">
@@ -817,6 +814,28 @@
       document.getElementById("year").textContent = bn(new Date().getFullYear());
       renderBasket();
 
+      var DEFAULT_CATEGORIES = [
+        { id: "sweet", name_bn: "মিষ্টি ও ফল" },
+        { id: "oil", name_bn: "তেল ও ঘি" },
+        { id: "grain", name_bn: "চাল ও মসলা" }
+      ];
+      function renderChips(cats) {
+        var box = document.getElementById("chips");
+        box.innerHTML = "";
+        var all = document.createElement("button");
+        all.className = "chip"; all.type = "button";
+        all.setAttribute("data-filter", "all"); all.setAttribute("aria-pressed", "true");
+        all.textContent = "সব পণ্য";
+        box.appendChild(all);
+        cats.forEach(function (c) {
+          var b = document.createElement("button");
+          b.className = "chip"; b.type = "button";
+          b.setAttribute("data-filter", c.id); b.setAttribute("aria-pressed", "false");
+          b.textContent = c.name_bn;
+          box.appendChild(b);
+        });
+      }
+
       // সেটিংস ও পণ্য লোড (অ্যাডমিন প্যানেল থেকে; না পেলে সংরক্ষিত তালিকা)
       DB.collection("settings").doc("main").get().then(function (doc) {
         if (doc.exists && doc.data().whatsapp_number) {
@@ -843,7 +862,13 @@
           return arr;
         });
       }
-      DB.collection("products").orderBy("sort").get().then(function (snap) {
+      DB.collection("categories").orderBy("sort").get().then(function (csnap) {
+        var cats = [];
+        csnap.forEach(function (d) { var c = d.data(); c.id = d.id; cats.push(c); });
+        if (!cats.length) cats = DEFAULT_CATEGORIES;
+        renderChips(cats);
+      }).catch(function () { renderChips(DEFAULT_CATEGORIES); })
+      .then(function () { return DB.collection("products").orderBy("sort").get(); }).then(function (snap) {
         if (!snap.empty) {
           var arr = [];
           snap.forEach(function (d) { var p = d.data(); p.id = d.id; arr.push(p); });
