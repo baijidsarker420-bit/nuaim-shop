@@ -827,11 +827,27 @@
           });
         }
       }).catch(function () {});
+      function resolveImages(arr) {
+        var ids = {};
+        arr.forEach(function (p) { if ((p.image || "").indexOf("imgdoc:") === 0) ids[p.image.slice(7)] = true; });
+        var keys = Object.keys(ids);
+        if (!keys.length) return Promise.resolve(arr);
+        return Promise.all(keys.map(function (k) {
+          return DB.collection("images").doc(k).get().then(function (d) { return [k, d.exists ? d.data().data : ""]; }).catch(function () { return [k, ""]; });
+        })).then(function (pairs) {
+          var map = {};
+          pairs.forEach(function (pr) { map[pr[0]] = pr[1]; });
+          arr.forEach(function (p) {
+            if ((p.image || "").indexOf("imgdoc:") === 0) p.image = map[p.image.slice(7)] || "assets/hero.jpg";
+          });
+          return arr;
+        });
+      }
       DB.collection("products").orderBy("sort").get().then(function (snap) {
         if (!snap.empty) {
           var arr = [];
           snap.forEach(function (d) { var p = d.data(); p.id = d.id; arr.push(p); });
-          renderProducts(arr);
+          resolveImages(arr).then(renderProducts);
         } else {
           return fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
             renderProducts(data.products || []);
