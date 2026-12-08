@@ -121,6 +121,9 @@
             </select>
           </label>
           <label>অথবা ছবির লিংক <input id="pImageUrl" placeholder="https://…" /></label>
+          <label>গ্যালারি থেকে ছবি দিন <input type="file" id="pImageFile" accept="image/*" /></label>
+          <img id="pImagePreview" class="hidden" style="max-width:170px;border-radius:.6rem;border:1px solid var(--line)" alt="বাছাই করা ছবি" />
+          <p class="muted" id="pImageNote"></p>
           <label>ছবির বর্ণনা <input id="pAlt" /></label>
           <label>ক্রম (ছোট সংখ্যা আগে দেখাবে) <input id="pSort" type="number" value="10" /></label>
           <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="pAvailable" checked style="width:auto" /> সাইটে দেখানো হচ্ছে</label>
@@ -299,6 +302,34 @@
       });
     });
   }
+  var pendingImage = null;
+  var currentImage = "";
+  $("pImageFile").addEventListener("change", function () {
+    var file = $("pImageFile").files[0];
+    if (!file) return;
+    $("pImageNote").textContent = "ছবি তৈরি হচ্ছে…";
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var maxDim = 1280;
+      var w = img.naturalWidth, hh = img.naturalHeight;
+      var scale = Math.min(1, maxDim / Math.max(w, hh));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(hh * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      var q = 0.82, data = canvas.toDataURL("image/jpeg", q);
+      while (data.length > 880000 && q > 0.45) { q -= 0.12; data = canvas.toDataURL("image/jpeg", q); }
+      URL.revokeObjectURL(url);
+      pendingImage = data;
+      $("pImagePreview").src = data;
+      $("pImagePreview").classList.remove("hidden");
+      $("pImageNote").textContent = "ছবি তৈরি — “সংরক্ষণ করুন” চাপলেই এই ছবিটি পণ্যে বসবে।";
+    };
+    img.onerror = function () { $("pImageNote").textContent = "ছবিটি পড়া যায়নি — অন্য ছবি চেষ্টা করুন।"; };
+    img.src = url;
+  });
+
   function fillForm(id, p) {
     $("pId").value = id;
     $("pNameBn").value = p.name_bn || "";
@@ -309,7 +340,19 @@
     $("pTag").value = p.tag || "";
     $("pDesc").value = p.description || "";
     $("pPills").value = (p.pills || []).join(", ");
+    pendingImage = null;
+    $("pImageFile").value = "";
+    $("pImagePreview").classList.add("hidden");
+    $("pImageNote").textContent = "";
+    currentImage = p.image || "";
     if (/^https?:/.test(p.image || "")) { $("pImageUrl").value = p.image; $("pImagePick").value = ""; }
+    else if ((p.image || "").indexOf("imgdoc:") === 0) {
+      $("pImagePick").value = ""; $("pImageUrl").value = "";
+      $("pImageNote").textContent = "বর্তমান ছবি: গ্যালারি থেকে দেওয়া ছবি। বদলাতে চাইলে নতুন ছবি বাছুন।";
+      DB.collection("images").doc(p.image.slice(7)).get().then(function (d) {
+        if (d.exists) { $("pImagePreview").src = d.data().data; $("pImagePreview").classList.remove("hidden"); }
+      }).catch(function () {});
+    }
     else { $("pImagePick").value = p.image || ""; $("pImageUrl").value = ""; }
     $("pAlt").value = p.alt || "";
     $("pSort").value = p.sort != null ? p.sort : 10;
@@ -319,6 +362,9 @@
     $("productForm").scrollIntoView({ behavior: "smooth" });
   }
   function resetForm() {
+    pendingImage = null; currentImage = "";
+    $("pImagePreview").classList.add("hidden");
+    $("pImageNote").textContent = "";
     $("productForm").reset();
     $("pId").value = ""; $("pSort").value = 10; $("pAvailable").checked = true;
     $("formTitle").textContent = "নতুন পণ্য যোগ করুন";
@@ -331,7 +377,7 @@
   $("productForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var id = $("pId").value || slugify($("pNameEn").value || $("pNameBn").value);
-    var image = $("pImageUrl").value.trim() || $("pImagePick").value;
+    var image = $("pImageUrl").value.trim() || $("pImagePick").value || currentImage;
     var data = {
       name_bn: $("pNameBn").value.trim(),
       name_en: $("pNameEn").value.trim(),
@@ -347,10 +393,24 @@
       contain: image.indexOf("oil") > -1,
       available: $("pAvailable").checked
     };
-    DB.collection("products").doc(id).set(data).then(function () {
-      msg("পণ্য সংরক্ষণ হয়েছে — ১-২ মিনিটে সাইটে দেখা যাবে");
-      resetForm();
-    }).catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+    var saveWith = function (imgVal) {
+      data.image = imgVal;
+      DB.collection("products").doc(id).set(data).then(function () {
+        if (currentImage.indexOf("imgdoc:") === 0 && currentImage !== imgVal) {
+          DB.collection("images").doc(currentImage.slice(7)).delete().catch(function () {});
+        }
+        msg("পণ্য সংরক্ষণ হয়েছে — সাইটে এখনই দেখা যাবে");
+        resetForm();
+      }).catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+    };
+    if (pendingImage) {
+      msg("ছবিসহ সংরক্ষণ হচ্ছে…");
+      DB.collection("images").add({ data: pendingImage }).then(function (ref) {
+        saveWith("imgdoc:" + ref.id);
+      }).catch(function () { msg("ছবি সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+    } else {
+      saveWith(image);
+    }
   });
   $("seedBtn").addEventListener("click", function () {
     $("seedBtn").disabled = true; $("seedBtn").textContent = "যোগ হচ্ছে…";
