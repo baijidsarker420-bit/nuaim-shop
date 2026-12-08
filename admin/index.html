@@ -74,6 +74,7 @@
       <button type="button" data-tab="orders" aria-selected="true">অর্ডারসমূহ</button>
       <button type="button" data-tab="products" aria-selected="false">পণ্যসমূহ</button>
       <button type="button" data-tab="categories" aria-selected="false">ক্যাটাগরি</button>
+      <button type="button" data-tab="texts" aria-selected="false">ওয়েবসাইটের লেখা</button>
       <button type="button" data-tab="settings" aria-selected="false">সেটিংস</button>
     </div>
     <div class="msg ok" id="panelMsg"></div>
@@ -151,6 +152,18 @@
       </div>
     </section>
 
+    <!-- TEXTS -->
+    <section id="tab-texts" class="hidden">
+      <div class="card">
+        <h2>ওয়েবসাইটের লেখা বদলান</h2>
+        <p class="muted">এখানে লেখা বদলে “সংরক্ষণ করুন” চাপলেই ওয়েবসাইটে নতুন লেখা দেখা যাবে। কোনো ঘর খালি রাখলে আগের লেখাই থাকবে।</p>
+        <form id="textsForm">
+          <div id="textFields"></div>
+          <button class="primary" type="submit">সংরক্ষণ করুন</button>
+        </form>
+      </div>
+    </section>
+
     <!-- SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="card">
@@ -162,6 +175,18 @@
           <p class="muted">এই নম্বরেই সাইটের WhatsApp বাটন দিয়ে অর্ডার যাবে। খালি রাখলে WhatsApp বাটন অর্ডার শুধু ওয়েবসাইটে জমা করবে।</p>
           <button class="primary" type="submit">সংরক্ষণ করুন</button>
         </form>
+      </div>
+      <div class="card">
+        <h2>আমার অ্যাকাউন্ট</h2>
+        <p class="muted">বর্তমান লগইন ইমেইল: <b id="accEmail"></b></p>
+        <form id="emailForm">
+          <label>নতুন ইমেইল <input type="email" id="newEmail" placeholder="new@example.com" /></label>
+          <label>বর্তমান পাসওয়ার্ড (নিশ্চিত করতে) <input type="password" id="curPass" autocomplete="current-password" /></label>
+          <div class="msg err" id="emailErr"></div>
+          <div class="msg ok" id="emailOk"></div>
+          <button class="primary" type="submit">ইমেইল বদলান</button>
+        </form>
+        <p class="muted" style="margin-top:.7rem">নতুন ইমেইলে একটা যাচাই লিংক যাবে — ওই লিংকে চাপ দিলেই ইমেইল বদলে যাবে, পুরনো ইমেইল দিয়ে আর লগ ইন হবে না।</p>
       </div>
       <div class="card">
         <h2>দরকারি লিংক</h2>
@@ -186,7 +211,7 @@
     messagingSenderId: "974388591662",
     appId: "1:974388591662:web:d48d186ac63ee49efef3bf"
   });
-  var ADMIN_EMAIL = "baijidsarker420@gmail.com";
+  var ADMIN_UID = "JiCddD08vNPwGyRFdIBsYN7arzG2";
   var auth = firebase.auth();
   var DB = firebase.firestore();
   var bnDigits = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
@@ -197,12 +222,13 @@
 
   // ---------- auth ----------
   auth.onAuthStateChanged(function (user) {
-    if (user && user.email === ADMIN_EMAIL) {
+    if (user && user.uid === ADMIN_UID) {
+      $("accEmail").textContent = user.email;
       $("loginView").classList.add("hidden");
       $("panelView").classList.remove("hidden");
       startPanel();
     } else {
-      if (user) { auth.signOut(); $("loginErr").textContent = "এই ইমেইল দিয়ে অ্যাডমিনে ঢোকা যাবে না।"; }
+      if (user) { auth.signOut(); $("loginErr").textContent = "এই অ্যাকাউন্ট দিয়ে অ্যাডমিনে ঢোকা যাবে না।"; }
       $("panelView").classList.add("hidden");
       $("loginView").classList.remove("hidden");
     }
@@ -232,7 +258,7 @@
     b.addEventListener("click", function () {
       document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
       b.setAttribute("aria-selected", "true");
-      ["orders", "products", "categories", "settings"].forEach(function (t) {
+      ["orders", "products", "categories", "texts", "settings"].forEach(function (t) {
         $("tab-" + t).classList.toggle("hidden", t !== b.getAttribute("data-tab"));
       });
     });
@@ -242,7 +268,7 @@
   function startPanel() {
     if (panelStarted) return;
     panelStarted = true;
-    loadOrders(); loadProducts(); loadSettings(); loadCategories();
+    loadOrders(); loadProducts(); loadSettings(); loadCategories(); loadTexts();
   }
 
   // ---------- orders ----------
@@ -490,6 +516,79 @@
     batch.set(DB.collection("categories").doc("grain"), { name_bn: "চাল ও মসলা", sort: 30 });
     batch.commit().then(function () { msg("৩টি ক্যাটাগরি যোগ হয়েছে"); })
       .catch(function () { msg("যোগ করা যায়নি — আবার চেষ্টা করুন"); });
+  });
+
+  // ---------- site texts ----------
+  var TEXT_FIELDS = [
+    ["hero_kicker", "প্রধান অংশের ছোট লেখা (ওপরে)", 1],
+    ["hero_title", "প্রধান শিরোনাম", 2],
+    ["hero_lead", "প্রধান বর্ণনা", 3],
+    ["products_kicker", "পণ্য অংশের ছোট লেখা", 1],
+    ["products_title", "পণ্য অংশের শিরোনাম", 1],
+    ["products_intro", "পণ্য অংশের বর্ণনা", 3],
+    ["basket_title", "অর্ডার অংশের শিরোনাম", 1],
+    ["basket_intro", "অর্ডার অংশের বর্ণনা", 3],
+    ["why_title", "“কেন আমরা” অংশের শিরোনাম", 1],
+    ["steps_title", "অর্ডারের ধাপ অংশের শিরোনাম", 1],
+    ["faq_title", "প্রশ্নোত্তর অংশের শিরোনাম", 1],
+    ["contact_title", "যোগাযোগ অংশের শিরোনাম", 1],
+    ["contact_text", "যোগাযোগ অংশের লেখা", 3],
+    ["footer_about", "একদম নিচের (ফুটার) বর্ণনা", 2]
+  ];
+  (function buildTextFields() {
+    var box = $("textFields");
+    TEXT_FIELDS.forEach(function (f) {
+      var label = document.createElement("label");
+      label.textContent = f[1];
+      var input;
+      if (f[2] > 1) { input = document.createElement("textarea"); input.rows = f[2]; }
+      else { input = document.createElement("input"); }
+      input.id = "t_" + f[0];
+      label.appendChild(input);
+      box.appendChild(label);
+    });
+  })();
+  function loadTexts() {
+    DB.collection("content").doc("main").get().then(function (doc) {
+      if (!doc.exists) return;
+      var c = doc.data();
+      TEXT_FIELDS.forEach(function (f) { if (c[f[0]]) $("t_" + f[0]).value = c[f[0]]; });
+    });
+  }
+  $("textsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = {};
+    TEXT_FIELDS.forEach(function (f) {
+      var v = $("t_" + f[0]).value.trim();
+      if (v) data[f[0]] = v;
+    });
+    DB.collection("content").doc("main").set(data, { merge: true })
+      .then(function () { msg("লেখা সংরক্ষণ হয়েছে — ওয়েবসাইটে এখনই দেখা যাবে"); })
+      .catch(function () { msg("সংরক্ষণ হয়নি — আবার চেষ্টা করুন"); });
+  });
+
+  // ---------- account: change email ----------
+  $("emailForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("emailErr").textContent = ""; $("emailOk").textContent = "";
+    var user = auth.currentUser;
+    var newEmail = $("newEmail").value.trim();
+    var pass = $("curPass").value;
+    if (!user) return;
+    if (!newEmail || !pass) { $("emailErr").textContent = "নতুন ইমেইল ও বর্তমান পাসওয়ার্ড দুটোই লিখুন।"; return; }
+    if (newEmail === user.email) { $("emailErr").textContent = "এটাই আপনার বর্তমান ইমেইল।"; return; }
+    var cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
+    user.reauthenticateWithCredential(cred).then(function () {
+      return user.verifyBeforeUpdateEmail(newEmail);
+    }).then(function () {
+      $("emailOk").textContent = "নতুন ইমেইলে যাচাই লিংক পাঠানো হয়েছে। ওই লিংকে চাপ দিলেই ইমেইল বদলে যাবে — তারপর নতুন ইমেইল দিয়ে লগ ইন করবেন।";
+      $("emailForm").reset();
+    }).catch(function (err) {
+      if (err && err.code === "auth/wrong-password") $("emailErr").textContent = "পাসওয়ার্ড মেলেনি — আবার চেষ্টা করুন।";
+      else if (err && err.code === "auth/email-already-in-use") $("emailErr").textContent = "এই ইমেইল অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।";
+      else if (err && err.code === "auth/invalid-email") $("emailErr").textContent = "ইমেইলটা ঠিকমতো লিখুন।";
+      else $("emailErr").textContent = "ইমেইল বদলানো যায়নি — আবার চেষ্টা করুন।";
+    });
   });
 
   // ---------- settings ----------
