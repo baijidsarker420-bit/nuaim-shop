@@ -44,18 +44,15 @@
 <div id="loginView" class="wrap login-box hidden">
   <div class="card">
     <h1>Nuim Shop — অ্যাডমিন</h1>
-    <p class="muted">আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগ ইন করুন।</p>
+    <p class="muted">আপনার পাসওয়ার্ড দিয়ে লগ ইন করুন।</p>
     <form id="loginForm">
-      <label>ইমেইল
-        <input type="email" id="loginEmail" required autocomplete="username" placeholder="you@example.com" />
-      </label>
       <label>পাসওয়ার্ড
         <input type="password" id="loginPass" required autocomplete="current-password" placeholder="পাসওয়ার্ড" />
       </label>
       <div class="msg err" id="loginErr"></div>
       <button class="primary" type="submit" id="loginBtn" style="width:100%">লগ ইন করুন</button>
     </form>
-    <p class="muted" style="margin-top:.9rem"><a href="#" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</a> — চাপ দিলে ইমেইলে পাসওয়ার্ড বদলানোর লিংক যাবে।</p>
+    <p class="muted" style="margin-top:.9rem"><a href="#" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</a> — চাপ দিলে আপনার ইমেইলে পাসওয়ার্ড রিসেটের লিংক যাবে, ওখান থেকে নতুন পাসওয়ার্ড বানাতে পারবেন।</p>
     <div class="msg ok" id="loginOk"></div>
     <p class="muted"><a href="/">← ওয়েবসাইটে ফিরে যান</a></p>
   </div>
@@ -237,23 +234,31 @@
       $("loginView").classList.remove("hidden");
     }
   });
+  var LOGIN_EMAILS = ["baijidsarker420@gmail.com"];
+  DB.collection("config").doc("login").get().then(function (doc) {
+    if (doc.exists && doc.data().emails && doc.data().emails.length) LOGIN_EMAILS = doc.data().emails;
+  }).catch(function () {});
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     $("loginErr").textContent = ""; $("loginOk").textContent = "";
     $("loginBtn").disabled = true; $("loginBtn").textContent = "লগ ইন হচ্ছে…";
-    auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
-      .catch(function (err) {
-        $("loginErr").textContent = "লগ ইন হয়নি — ইমেইল বা পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।";
-      })
-      .then(function () { $("loginBtn").disabled = false; $("loginBtn").textContent = "লগ ইন করুন"; });
+    var pass = $("loginPass").value;
+    var attempt = function (i) {
+      if (i >= LOGIN_EMAILS.length) {
+        $("loginErr").textContent = "লগ ইন হয়নি — পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।";
+        $("loginBtn").disabled = false; $("loginBtn").textContent = "লগ ইন করুন";
+        return;
+      }
+      auth.signInWithEmailAndPassword(LOGIN_EMAILS[i], pass).catch(function () { attempt(i + 1); });
+    };
+    attempt(0);
   });
   $("forgotLink").addEventListener("click", function (e) {
     e.preventDefault();
-    var email = $("loginEmail").value.trim();
-    if (!email) { $("loginErr").textContent = "আগে ইমেইলটা লিখুন, তারপর এই লিংকে চাপ দিন।"; return; }
-    auth.sendPasswordResetEmail(email).then(function () {
-      $("loginOk").textContent = "পাসওয়ার্ড বদলানোর লিংক আপনার ইমেইলে পাঠানো হয়েছে।";
-    }).catch(function () { $("loginErr").textContent = "ইমেইল পাঠানো যায়নি — ইমেইলটা ঠিক আছে কিনা দেখুন।"; });
+    $("loginErr").textContent = "";
+    auth.sendPasswordResetEmail(LOGIN_EMAILS[0]).then(function () {
+      $("loginOk").textContent = "পাসওয়ার্ড রিসেটের লিংক আপনার ইমেইলে পাঠানো হয়েছে — ওই লিংক থেকে নতুন পাসওয়ার্ড বানান।";
+    }).catch(function () { $("loginErr").textContent = "লিংক পাঠানো যায়নি — একটু পরে আবার চেষ্টা করুন।"; });
   });
   $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
 
@@ -272,6 +277,10 @@
   function startPanel() {
     if (panelStarted) return;
     panelStarted = true;
+    var me = auth.currentUser;
+    if (me && me.email) {
+      DB.collection("config").doc("login").set({ emails: [me.email] }).catch(function () {});
+    }
     loadOrders(); loadProducts(); loadSettings(); loadCategories(); loadTexts();
   }
 
@@ -585,7 +594,10 @@
     user.reauthenticateWithCredential(cred).then(function () {
       return user.verifyBeforeUpdateEmail(newEmail);
     }).then(function () {
-      $("emailOk").textContent = "নতুন ইমেইলে যাচাই লিংক পাঠানো হয়েছে। ওই লিংকে চাপ দিলেই ইমেইল বদলে যাবে — তারপর নতুন ইমেইল দিয়ে লগ ইন করবেন।";
+      var list = LOGIN_EMAILS.slice();
+      if (list.indexOf(newEmail) === -1) list.push(newEmail);
+      DB.collection("config").doc("login").set({ emails: list }).catch(function () {});
+      $("emailOk").textContent = "নতুন ইমেইলে যাচাই লিংক পাঠানো হয়েছে। ওই লিংকে চাপ দিলেই ইমেইল বদলে যাবে — লগ ইন আগের মতোই শুধু পাসওয়ার্ড দিয়ে হবে।";
       $("emailForm").reset();
     }).catch(function (err) {
       if (err && err.code === "auth/wrong-password") $("emailErr").textContent = "পাসওয়ার্ড মেলেনি — আবার চেষ্টা করুন।";
