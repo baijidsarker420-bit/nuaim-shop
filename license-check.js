@@ -1,4 +1,4 @@
-/* Nuim license check — client sites include this file and set
+/* Nuaim license check — client sites include this file and set
    window.NUIM_LICENSE_ID = "<site-id from the master panel>" before it.
    Reads licenses/<site-id> from the nuim-shop Firestore project.
    - enabled == false  -> site closed notice
