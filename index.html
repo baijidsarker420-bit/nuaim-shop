@@ -209,6 +209,12 @@
       @media (max-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
       @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); gap: .8rem; } }
       .grid-note { color: var(--ink-soft); grid-column: 1 / -1; text-align: center; }
+      .skeleton { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+      .skeleton .sk-img { aspect-ratio: 1 / 1; background: var(--surface-2); }
+      .skeleton .sk-body { padding: .85rem .95rem 1rem; display: grid; gap: .55rem; }
+      .skeleton .sk-line { height: .95rem; border-radius: 6px; background: var(--surface-2); }
+      .skeleton .sk-line.short { width: 55%; }
+      .skeleton .sk-btn { height: 2.9rem; border-radius: 12px; background: var(--surface-2); margin-top: .3rem; }
       .card {
         background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
         overflow: hidden; display: flex; flex-direction: column;
@@ -489,8 +495,11 @@
             <h2 data-text="products_title">সব পণ্য এক জায়গায়</h2>
             <p data-text="products_intro">পছন্দের পণ্য কার্টে যোগ করুন, তারপর ওয়েবসাইটেই অর্ডার জমা দিন — অথবা এক ক্লিকে WhatsApp-এও পাঠাতে পারবেন। প্রতিটি পণ্যের পাশের সবুজ বাটন দিয়েও সরাসরি সেই পণ্যটির অর্ডার করা যাবে।</p>
           </div>
-          <div class="grid" id="productGrid">
-            <p class="grid-note" id="gridNote">পণ্য লোড হচ্ছে…</p>
+          <div class="grid" id="productGrid" aria-hidden="true">
+            <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div></div>
+            <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div></div>
+            <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div></div>
+            <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div></div>
           </div>
         </div>
       </section>
@@ -1082,6 +1091,22 @@
         });
       }
 
+      // আগেরবারের লেখা/ক্যাটাগরি/পণ্য সঙ্গে সঙ্গে দেখানো, যাতে খোলার সময় লেখা বদলানোর ঝলক না দেখা যায়
+      function cacheGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+      function cacheSave(k, v) { try { var s = JSON.stringify(v); if (s.length < 2000000) localStorage.setItem(k, s); } catch (e) {} }
+      function applyContent(c) {
+        if (!c) return;
+        document.querySelectorAll("[data-text]").forEach(function (el) {
+          var k = el.getAttribute("data-text");
+          if (c[k]) el.textContent = c[k];
+        });
+      }
+      var cachedCats = cacheGet("nuim_cats");
+      renderCategories(cachedCats && cachedCats.length ? cachedCats : DEFAULT_CATEGORIES);
+      applyContent(cacheGet("nuim_content"));
+      var cachedProducts = cacheGet("nuim_products");
+      if (cachedProducts && cachedProducts.length) renderProducts(cachedProducts);
+
       // সেটিংস ও পণ্য লোড (অ্যাডমিন প্যানেল থেকে; না পেলে সংরক্ষিত তালিকা)
       DB.collection("settings").doc("main").get().then(function (doc) {
         if (doc.exists && doc.data().notify_email) NOTIFY_EMAIL = String(doc.data().notify_email);
@@ -1114,32 +1139,38 @@
         csnap.forEach(function (d) { var c = d.data(); c.id = d.id; cats.push(c); });
         if (!cats.length) cats = DEFAULT_CATEGORIES;
         renderCategories(cats);
-      }).catch(function () { renderCategories(DEFAULT_CATEGORIES); })
+        cacheSave("nuim_cats", cats);
+        var cp = cacheGet("nuim_products");
+        if (cp && cp.length) fillCategoryImages(cp);
+      }).catch(function () {})
       .then(function () {
         return DB.collection("content").doc("main").get().then(function (doc) {
           if (!doc.exists) return;
           var c = doc.data();
-          document.querySelectorAll("[data-text]").forEach(function (el) {
-            var k = el.getAttribute("data-text");
-            if (c[k]) el.textContent = c[k];
-          });
+          applyContent(c);
+          cacheSave("nuim_content", c);
         }).catch(function () {});
       })
       .then(function () { return DB.collection("products").orderBy("sort").get(); }).then(function (snap) {
         if (!snap.empty) {
           var arr = [];
           snap.forEach(function (d) { var p = d.data(); p.id = d.id; arr.push(p); });
-          resolveImages(arr).then(renderProducts);
+          resolveImages(arr).then(function (resolved) {
+            renderProducts(resolved);
+            cacheSave("nuim_products", resolved);
+          });
         } else {
           return fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
             renderProducts(data.products || []);
           });
         }
       }).catch(function () {
+        if (cachedProducts && cachedProducts.length) return;
         fetch("_data/products.json").then(function (r) { return r.json(); }).then(function (data) {
           renderProducts(data.products || []);
         }).catch(function () {
-          document.getElementById("gridNote").textContent = "পণ্য লোড করা যায়নি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
+          document.getElementById("productGrid").innerHTML =
+            '<p class="grid-note">পণ্য লোড করা যায়নি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।</p>';
         });
       });
     </script>
