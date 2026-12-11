@@ -38,6 +38,14 @@
       (expired
         ? "সেবা আবার চালু করতে অনুগ্রহ করে সেবাদাতার সঙ্গে যোগাযোগ করুন।"
         : "সাময়িকভাবে ওয়েবসাইটটি বন্ধ রাখা হয়েছে। বিস্তারিত জানতে সেবাদাতার সঙ্গে যোগাযোগ করুন।") +
+      "</div>" +
+      '<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">' +
+      '<a href="https://wa.me/8801609114365" target="_blank" rel="noopener" ' +
+      'style="display:block;background:#1faa55;color:#fff;text-decoration:none;font-weight:700;' +
+      'font-size:16px;padding:12px;border-radius:10px">WhatsApp: 01609-114365</a>' +
+      '<a href="https://baijidsarker420-bit.github.io/zorvexa-bd/" target="_blank" rel="noopener" ' +
+      'style="display:block;background:#fff;color:#0b3d2a;text-decoration:none;font-weight:700;' +
+      'font-size:15px;padding:11px;border:1.5px solid #0b3d2a;border-radius:10px">Zorvexa BD ওয়েবসাইট</a>' +
       "</div></div>";
     document.body.appendChild(d);
     document.body.style.overflow = "hidden";
@@ -56,7 +64,7 @@
         var left = Math.round((new Date(d.activeUntil + "T00:00:00") - new Date(t + "T00:00:00")) / 86400000);
         if (left <= 7) {
           var bn = String(left).replace(/[0-9]/g, function (c) { return "০১২৩৪৫৬৭৮৯"[+c]; });
-          banner("সতর্কতা: এই ওয়েবসাইটের মেয়াদ শেষ হতে আর মাত্র " + bn + " দিন বাকি — পুনরায় চালু করতে সেবাদাতার সঙ্গে যোগাযোগ করুন।", "#b3543f");
+          banner("সতর্কতা: এই ওয়েবসাইটের মেয়াদ শেষ হতে আর মাত্র " + bn + " দিন বাকি — পুনরায় চালু করতে WhatsApp করুন: 01609-114365", "#b3543f");
         }
       }
     }).catch(function () {});
