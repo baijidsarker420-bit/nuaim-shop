@@ -147,31 +147,18 @@
       /* ---------- banner ---------- */
       .banner-wrap { padding-top: 1rem; }
       .banner {
-        border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
-        background: linear-gradient(120deg, #fdf8ef 0%, #f8ecd4 100%);
-        border: 1px solid var(--line);
-        display: grid; grid-template-columns: 1.1fr .9fr; align-items: center;
+        position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+        min-height: 300px; display: flex; align-items: center;
       }
-      @media (prefers-color-scheme: dark) {
-        .banner { background: linear-gradient(120deg, #2a1f14 0%, #332619 100%); }
+      .banner img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .banner::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(43, 24, 6, .78) 0%, rgba(43, 24, 6, .55) 55%, rgba(43, 24, 6, .12) 100%);
       }
-      .banner-in { padding: 2rem 1.6rem; }
+      .banner-in { position: relative; z-index: 1; padding: 2rem 1.6rem; max-width: 620px; color: #fff; }
       .banner .kicker { background: var(--orange); color: #fff; }
-      .banner h1 { font-size: clamp(1.7rem, 5.5vw, 2.7rem); line-height: 1.25; margin: 0 0 .6rem; font-weight: 700; color: #0b3d2a; }
-      @media (prefers-color-scheme: dark) { .banner h1 { color: #a8d8b9; } }
-      .banner p.lead { font-size: 1.02rem; margin: 0 0 1.2rem; color: var(--ink-soft); }
-      .banner-logo { padding: 1.2rem 1.6rem 1.2rem 0; display: grid; place-items: center; }
-      .banner-logo img {
-        width: 100%; max-width: 340px; max-height: 340px; object-fit: contain;
-        border-radius: 18px;
-      }
-      @media (max-width: 760px) {
-        .banner { grid-template-columns: 1fr; }
-        .banner-logo { order: -1; padding: 1.4rem 1.6rem 0; }
-        .banner-logo img { max-width: 260px; max-height: 260px; }
-        .banner-in { padding-top: 1.2rem; text-align: center; }
-        .banner .hero-cta { justify-content: center; }
-      }
+      .banner h1 { font-size: clamp(1.7rem, 5.5vw, 2.7rem); line-height: 1.25; margin: 0 0 .6rem; font-weight: 700; }
+      .banner p.lead { font-size: 1.02rem; margin: 0 0 1.2rem; color: #fdeeda; }
       .hero-cta { display: flex; gap: .7rem; flex-wrap: wrap; }
       .btn {
         border: none; border-radius: 999px; padding: .7rem 1.35rem; font-weight: 700; font-size: 1rem;
@@ -451,6 +438,7 @@
       <!-- BANNER -->
       <div class="wrap banner-wrap">
         <section class="banner">
+          <img class="bg" src="assets/hero.jpg" alt="" fetchpriority="high" />
           <div class="banner-in">
             <span class="kicker" data-text="hero_kicker">১০০% অর্গানিক · ভেজালমুক্ত</span>
             <h1 data-text="hero_title">প্রকৃতির খাঁটি স্বাদ, সরাসরি আপনার ঘরে</h1>
@@ -462,9 +450,6 @@
                 WhatsApp-এ অর্ডার করুন
               </button>
             </div>
-          </div>
-          <div class="banner-logo">
-            <img src="assets/logo.jpg" alt="নুআইম শপ — Pure, Organic, Blessed" fetchpriority="high" />
           </div>
         </section>
 
@@ -976,14 +961,14 @@
           var cat = btn.getAttribute("data-filter");
           var img = btn.querySelector("img");
           if (!img) return;
-          if (cat === "all") { img.src = "assets/logo.jpg"; return; }
+          if (cat === "all") { img.src = "assets/hero.jpg"; return; }
           for (var i = 0; i < products.length; i++) {
             if (products[i].category === cat && products[i].image && products[i].available !== false) {
               img.src = products[i].image;
               return;
             }
           }
-          img.src = "assets/logo.jpg";
+          img.src = "assets/hero.jpg";
         });
       }
       function initProductBindings() {
@@ -1090,7 +1075,7 @@
           b.className = "cat-card"; b.type = "button";
           b.setAttribute("data-filter", c.id);
           b.setAttribute("aria-pressed", c.id === activeCat ? "true" : "false");
-          b.innerHTML = '<span class="cat-img"><img alt="" loading="lazy" src="assets/logo.jpg" /></span><span class="cat-name"></span>';
+          b.innerHTML = '<span class="cat-img"><img alt="" loading="lazy" src="assets/hero.jpg" /></span><span class="cat-name"></span>';
           b.querySelector(".cat-name").textContent = c.name_bn;
           b.querySelector("img").alt = c.name_bn;
           b.addEventListener("click", function () {
@@ -1143,7 +1128,7 @@
           var map = {};
           pairs.forEach(function (pr) { map[pr[0]] = pr[1]; });
           arr.forEach(function (p) {
-            if ((p.image || "").indexOf("imgdoc:") === 0) p.image = map[p.image.slice(7)] || "assets/logo.jpg";
+            if ((p.image || "").indexOf("imgdoc:") === 0) p.image = map[p.image.slice(7)] || "assets/hero.jpg";
           });
           return arr;
         });
